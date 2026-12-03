@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Запись создана — Ноготочки</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{--g950:#173d35;--g900:#1f5147;--g800:#28675a;--g700:#317b6a;--g100:#dcece4;--g50:#eff6f1;--sage:#718b78;--sage100:#e8eee6;--canvas:#faf9f5;--surface:#f6f7f2;--mutedbg:#f2f0e9;--ink:#24332e;--ink2:#58655f;--ink3:#7e8982;--line:#dfe5dd;--terra:#9b4e37;--terralite:#f5e4dc;--success:#27694f;--successbg:#e5f2e9;--warning:#805719;--warningbg:#fbf0d7;--error:#a23f3f;--errorbg:#f9e7e5;--info:#365f7a;--infobg:#e8f1f7;--shadow:0 12px 32px #18382c0a;--shadow-sm:0 2px 8px #18382c0a;--r8:8px;--r12:12px;--r18:18px;--focus:0 0 0 3px #68a58c66;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--surface);color:var(--ink);font:400 16px/1.6 var(--font);-webkit-font-smoothing:antialiased}a,button{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}.wrap{width:min(920px,calc(100% - 48px));margin-inline:auto}.topbar{height:68px;border-bottom:1px solid var(--line);background:#f6f7f2ed}.topbar-in{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:10px;color:var(--g950);font-size:14px;font-weight:800}.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--g900);color:#fff;font-size:16px}.step{color:var(--ink3);font-size:11px}.step b{color:var(--g900)}
+    main{padding:42px 0 58px}.result-card{max-width:720px;margin:auto;padding:clamp(22px,5vw,42px);border:1px solid var(--line);border-radius:var(--r18);background:#fff;box-shadow:var(--shadow-sm)}.result-head{text-align:center;padding:3px 0 25px;border-bottom:1px solid var(--line)}.result-mark{width:58px;height:58px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:var(--successbg);color:var(--success);font-size:28px;font-weight:700}.result-mark.error{background:var(--errorbg);color:var(--error)}.result-mark.unknown{background:var(--warningbg);color:var(--warning)}.eyebrow{color:var(--g700);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.result-head h1{margin:7px 0 5px;color:var(--g950);font-size:clamp(28px,5vw,38px);line-height:1.16;letter-spacing:-.045em}.result-head p{max-width:500px;margin:0 auto;color:var(--ink2);font-size:13px}.demo-tag{display:inline-flex;align-items:center;min-height:26px;margin-top:12px;padding:3px 9px;border-radius:20px;background:var(--mutedbg);color:var(--ink2);font-size:10px;font-weight:700}.summary{padding:23px 0 2px}.summary-title{margin:0 0 12px;color:var(--g950);font-size:15px;font-weight:800}.service-list{display:grid;gap:0}.service-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:10px 0;border-bottom:1px solid #edf0eb}.service-row:last-child{border-bottom:0}.service-name{color:var(--ink);font-size:13px;font-weight:700}.service-meta{margin-top:2px;color:var(--ink3);font-size:11px}.service-price{color:var(--g900);font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.totals{display:flex;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.total-label{color:var(--ink3);font-size:11px}.total-value{display:block;margin-top:2px;color:var(--ink);font-size:13px;font-weight:700}.total-price{text-align:right}.total-price .total-value{color:var(--g900);font-size:20px;font-variant-numeric:tabular-nums}.details{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}.detail{min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:var(--r12);background:var(--canvas)}.detail-label{margin-bottom:3px;color:var(--ink3);font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.detail-value{color:var(--ink);font-size:13px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}.pay-note{display:flex;align-items:center;gap:9px;margin-top:13px;padding:11px 13px;border-radius:var(--r8);background:var(--g50);color:var(--g900);font-size:12px;font-weight:700}.pay-symbol{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--g800);font-size:13px}.notice{margin-top:13px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r12);background:var(--surface);color:var(--ink2);font-size:11px;line-height:1.55}.notice.error{border-color:#efd0cc;background:var(--errorbg);color:#8f3636}.notice.unknown{border-color:#efdfb9;background:var(--warningbg);color:#6e4c15}.notice strong{display:block;margin-bottom:3px;color:inherit;font-size:12px}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}.btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 17px;border:1px solid transparent;border-radius:9px;font-size:12px;font-weight:700;transition:background .16s,border-color .16s,transform .12s}.btn-primary{background:var(--g900);color:#fff}.btn-primary:hover{background:var(--g800)}.btn-primary:active{background:var(--g950);transform:translateY(1px)}.btn-secondary{border-color:#d4e4d8;background:var(--g50);color:var(--g900)}.btn-secondary:hover{background:var(--g100)}.btn-quiet{background:transparent;color:var(--g900)}.btn-quiet:hover{background:var(--g50)}.btn:focus-visible,.notice-link:focus-visible{outline:0;box-shadow:var(--focus)}.inline-status{min-height:22px;margin:8px 0 0;text-align:center;color:var(--ink2);font-size:11px}.footnote{margin:15px 0 0;text-align:center;color:var(--ink3);font-size:10px}.notice-link{color:var(--g900);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+    @media(max-width:600px){.wrap{width:calc(100% - 32px)}.topbar{height:60px}.step{display:none}main{padding:22px 0 36px}.result-card{padding:22px 17px}.details{grid-template-columns:1fr}.actions{display:grid;grid-template-columns:1fr}.btn{width:100%;min-height:48px}.result-head p{font-size:12px}.service-name,.service-price{font-size:12px}.summary{padding-top:19px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-in"><a class="brand" href="landing-nogotochki.html" aria-label="Ноготочки — на главную"><span class="brand-mark" aria-hidden="true">н.</span><span>Ноготочки</span></a><div class="step"><b>Запись</b> · результат</div></div></header>
+  <main class="wrap">
+    <article class="result-card" aria-labelledby="result-title">
+      <header class="result-head"><div class="result-mark" id="result-mark" aria-hidden="true">✓</div><div class="eyebrow" id="result-eyebrow">Онлайн-запись</div><h1 id="result-title">Запись создана</h1><p id="result-description">Мы сохранили выбранное время. Детали визита — ниже.</p><span class="demo-tag" id="demo-tag" hidden>Демонстрационный пример</span></header>
+      <section class="summary" aria-labelledby="summary-title"><h2 class="summary-title" id="summary-title">Детали визита</h2><div class="service-list" id="service-list"></div><div class="totals"><div><span class="total-label">Длительность</span><strong class="total-value" id="duration-total">—</strong></div><div class="total-price"><span class="total-label">Общая стоимость</span><strong class="total-value" id="price-total">—</strong></div></div><div class="details"><div class="detail"><div class="detail-label">Мастер</div><div class="detail-value" id="master-value">—</div></div><div class="detail"><div class="detail-label">Дата и время</div><div class="detail-value" id="date-value">—</div></div></div><div class="pay-note"><span class="pay-symbol" aria-hidden="true">₽</span><span>Оплата в салоне</span></div></section>
+      <div id="result-notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <div class="actions" id="actions"></div><p class="inline-status" id="account-status" role="status" aria-live="polite"></p>
+      <p class="footnote" id="notifications-note">Уведомления о записи доступны только внутри личного кабинета.</p>
+    </article>
+  </main>
+  <script>
+    (()=>{
+      const STORAGE={services:'nogotochki.booking.services',master:'nogotochki.booking.master',date:'nogotochki.booking.date',time:'nogotochki.booking.time',result:'nogotochki.booking.result'};
+      const SERVICE={manicure:{name:'Маникюр с покрытием',minutes:90,price:2400},brows:{name:'Коррекция и окрашивание бровей',minutes:45,price:1500}};
+      const MASTER={maria:'Мария Иванова',alina:'Алина Петрова',any:'Любой подходящий мастер'};
+      const params=new URLSearchParams(location.search),rubles=new Intl.NumberFormat('ru-RU'),demoMode=params.get('demo')==='1';
+      const $=id=>document.getElementById(id);
+      function getStored(key){try{return sessionStorage.getItem(key)||''}catch{return ''}}
+      function keyDatePlus(days){const d=new Date();d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+      function readBooking(){
+        let raw=params.get('services');if(raw===null){try{raw=JSON.parse(getStored(STORAGE.services)||'[]')}catch{raw=[]}}else raw=raw.split(',');
+        const ids=Array.isArray(raw)?[...new Set(raw.filter(id=>Object.hasOwn(SERVICE,id)))]:[];
+        const master=params.get('master')??getStored(STORAGE.master),date=params.get('date')??getStored(STORAGE.date),time=params.get('time')??getStored(STORAGE.time);
+        const complete=ids.length>0&&Boolean(MASTER[master])&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&/^\d{2}:\d{2}$/.test(time);
+        if(complete)return {ids,master,date,time,demo:false};
+        return {ids:['manicure'],master:'maria',date:keyDatePlus(7),time:'11:30',demo:true};
+      }
+      const booking=readBooking();
+      const duration=booking.ids.reduce((sum,id)=>sum+SERVICE[id].minutes,0),price=booking.ids.reduce((sum,id)=>sum+SERVICE[id].price,0);
+      const dateObject=(()=>{const [y,m,d]=booking.date.split('-').map(Number);return new Date(y,m-1,d)})();
+      const dateText=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'}).format(dateObject);
+      function durationText(min){const h=Math.floor(min/60),m=min%60;return h&&m?`${h} ч ${m} мин`:h?`${h} ч`:`${m} мин`}
+      function renderSummary(){
+        const list=$('service-list');list.replaceChildren();booking.ids.forEach(id=>{const svc=SERVICE[id],row=document.createElement('div'),copy=document.createElement('div'),name=document.createElement('div'),meta=document.createElement('div'),cost=document.createElement('div');row.className='service-row';name.className='service-name';name.textContent=svc.name;meta.className='service-meta';meta.textContent=durationText(svc.minutes);cost.className='service-price';cost.textContent=`${rubles.format(svc.price)} ₽`;copy.append(name,meta);row.append(copy,cost);list.append(row)});
+        $('duration-total').textContent=durationText(duration);$('price-total').textContent=`${rubles.format(price)} ₽`;$('master-value').textContent=MASTER[booking.master];$('date-value').textContent=`${dateText} · ${booking.time}`;$('demo-tag').hidden=!(booking.demo||demoMode);$('demo-tag').textContent='Демонстрационный режим · запись не сохранена';
+      }
+      function makeLink(text,href,kind='secondary'){const a=document.createElement('a');a.className=`btn btn-${kind}`;a.textContent=text;a.href=href;return a}
+      function accountButton(){const b=document.createElement('button');b.type='button';b.className='btn btn-primary';b.textContent='Перейти в личный кабинет';b.addEventListener('click',()=>{$('account-status').textContent='Личный кабинет пока не подключён в этой версии.'});return b}
+      function calendarLink(){const q=new URLSearchParams({services:booking.ids.join(','),master:booking.master,date:booking.date,time:'none'});return `date-time.html?${q.toString()}`}
+      function showNotice(kind,title,message){const notice=$('result-notice');notice.className=`notice ${kind}`;notice.replaceChildren();const strong=document.createElement('strong');strong.textContent=title;const copy=document.createElement('span');copy.textContent=message;notice.append(strong,copy);notice.hidden=false}
+      function renderState(state){
+        const mark=$('result-mark'),actions=$('actions'),eyebrow=$('result-eyebrow');actions.replaceChildren();$('result-notice').hidden=true;$('account-status').textContent='';
+        if(state==='success'){
+          mark.className='result-mark';mark.textContent='✓';eyebrow.textContent='Онлайн-запись';$('result-title').textContent='Запись создана';$('result-description').textContent=demoMode||booking.demo?'Демонстрационный экран результата. Запись не отправлена и не сохранена на сервере.':'Запись подтверждена. Детали визита — ниже.';
+          actions.append(accountButton(),makeLink('На главную','landing-nogotochki.html','quiet'));
+        }else if(state==='error'){
+          mark.className='result-mark error';mark.textContent='!';eyebrow.textContent='Результат записи';$('result-title').textContent='Запись не подтверждена';$('result-description').textContent='Не удалось сохранить запись. Проверьте время в календаре или повторите попытку.';
+          showNotice('error','Запись не создана','Сервер сохранения не подключён. Мы не можем подтвердить визит.');
+          const retry=document.createElement('button');retry.type='button';retry.className='btn btn-primary';retry.textContent='Повторить проверку';retry.addEventListener('click',()=>{retry.disabled=true;retry.textContent='Проверяем…';window.setTimeout(()=>{retry.disabled=false;retry.textContent='Повторить проверку';showNotice('error','Проверка недоступна','Сервер не подключён. Запись остаётся неподтверждённой.')},500)});
+          actions.append(makeLink('Вернуться к календарю',calendarLink(),'secondary'),retry,makeLink('На главную','landing-nogotochki.html','quiet'));
+        }else{
+          mark.className='result-mark unknown';mark.textContent='?';eyebrow.textContent='Проверьте результат';$('result-title').textContent='Статус записи неизвестен';$('result-description').textContent='Не повторяйте запись, пока не убедитесь, что предыдущая попытка не сохранилась.';
+          showNotice('unknown','Сначала проверьте «Ближайшие записи»','Если запись там есть, повторно выбирать время не нужно. Личный кабинет пока не подключён, поэтому проверить список здесь нельзя.');
+          actions.append(accountButton(),makeLink('Вернуться к календарю',calendarLink(),'secondary'),makeLink('На главную','landing-nogotochki.html','quiet'));
+        }
+      }
+      renderSummary();
+      const requested=params.get('state')||getStored(STORAGE.result)||'';
+      const state=['success','error','unknown'].includes(requested)?requested:(booking.demo?'success':'unknown');
+      renderState(state);
+    })();
+  </script>
+</body>
+</html>

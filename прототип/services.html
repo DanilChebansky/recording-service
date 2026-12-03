@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Выбор услуг — Ноготочки</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{--g950:#173d35;--g900:#1f5147;--g800:#28675a;--g700:#317b6a;--g100:#dcece4;--g50:#eff6f1;--sage:#718b78;--sage100:#e8eee6;--canvas:#faf9f5;--surface:#f6f7f2;--mutedbg:#f2f0e9;--ink:#24332e;--ink2:#58655f;--ink3:#7e8982;--line:#dfe5dd;--terra:#9b4e37;--terralite:#f5e4dc;--success:#27694f;--successbg:#e5f2e9;--warning:#805719;--warningbg:#fbf0d7;--error:#a23f3f;--errorbg:#f9e7e5;--info:#365f7a;--infobg:#e8f1f7;--shadow:0 12px 32px #18382c0a;--shadow-sm:0 2px 8px #18382c0a;--r8:8px;--r12:12px;--r18:18px;--focus:0 0 0 3px #68a58c66;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--surface);color:var(--ink);font:400 16px/1.6 var(--font);-webkit-font-smoothing:antialiased}button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}[hidden]{display:none!important}.wrap{width:min(1160px,calc(100% - 64px));margin-inline:auto}
+    .topbar{height:72px;border-bottom:1px solid var(--line);background:#f6f7f2ed}.topbar-in{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}.back{display:inline-flex;align-items:center;gap:9px;color:var(--ink2);font-size:13px;font-weight:600;min-height:44px;padding:0 8px;border-radius:8px}.back:hover{color:var(--g900);background:var(--g50)}.back:focus-visible,.btn:focus-visible,.filter:focus-visible,.add-btn:focus-visible,.remove-btn:focus-visible,.retry:focus-visible{outline:0;box-shadow:var(--focus)}.brand{display:flex;align-items:center;gap:10px;color:var(--g950);font-size:14px;font-weight:800}.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--g900);color:white;display:grid;place-items:center;font-size:16px}.top-step{font-size:11px;color:var(--ink3);font-weight:600}.top-step b{color:var(--g900)}
+    main{padding:42px 0 64px}.intro{margin-bottom:28px}.eyebrow{font-size:10px;color:var(--g700);font-weight:800;letter-spacing:.13em;text-transform:uppercase}.intro h1{color:var(--g950);font-size:clamp(32px,4vw,44px);line-height:1.16;letter-spacing:-.05em;margin:8px 0 9px}.intro p{font-size:15px;color:var(--ink2);max-width:620px;margin:0}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:22px;align-items:start}.catalog{min-width:0}.catalog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.catalog-head h2{color:var(--g950);font-size:17px;line-height:1.35;margin:0}.catalog-count{font-size:11px;color:var(--ink3)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.filter{min-height:38px;border:1px solid var(--line);border-radius:24px;padding:0 14px;background:#fff;color:var(--ink2);font-size:12px;font-weight:700}.filter:hover{background:var(--g50);color:var(--g900)}.filter[aria-pressed="true"]{border-color:var(--g900);background:var(--g900);color:white}.service-list{display:grid;gap:12px}.service-card{border:1px solid var(--line);border-radius:var(--r12);background:#fff;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center;transition:border-color .16s,box-shadow .16s}.service-card:hover{border-color:#a9c5b2;box-shadow:var(--shadow-sm)}.service-card.is-selected{border-color:var(--g700);background:#fbfefb}.service-category{font-size:10px;color:var(--sage);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.service-card h3{font-size:15px;line-height:1.4;color:var(--g950);margin:0 0 4px}.service-desc{font-size:12px;color:var(--ink2);margin:0 0 12px}.service-meta{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.duration{font-size:11px;color:var(--ink3);white-space:nowrap}.price{font-size:14px;color:var(--g900);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.add-btn{min-width:105px;min-height:44px;border:1px solid #d4e4d8;border-radius:9px;background:var(--g50);color:var(--g900);font-size:12px;font-weight:700;padding:0 13px}.add-btn:hover{background:var(--g100)}.is-selected .add-btn{background:var(--g900);border-color:var(--g900);color:white}.is-selected .add-btn:hover{background:var(--g800)}
+    .summary{border:1px solid var(--line);border-radius:var(--r18);background:#fff;padding:20px;box-shadow:var(--shadow-sm)}.summary h2{font-size:16px;color:var(--g950);margin:0 0 15px}.summary-empty{padding:15px 13px;border-radius:var(--r12);background:var(--surface);color:var(--ink2);font-size:12px;line-height:1.55}.summary-empty b{display:block;color:var(--ink);font-size:13px;margin-bottom:4px}.selected-list{display:grid;gap:0}.selected-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}.selected-row:first-child{padding-top:0}.selected-name{font-size:12px;line-height:1.4;color:var(--ink);font-weight:700}.selected-details{font-size:10px;color:var(--ink3);margin-top:4px}.remove-btn{border:0;background:transparent;color:var(--g800);font-size:11px;font-weight:700;padding:5px 3px;border-radius:6px}.remove-btn:hover{background:var(--g50)}.totals{display:grid;gap:9px;padding-top:15px}.total-row{display:flex;justify-content:space-between;gap:12px;color:var(--ink2);font-size:12px}.total-row strong{color:var(--ink);font-weight:700}.grand-total{border-top:1px solid var(--line);padding-top:12px;margin-top:3px;font-size:14px;color:var(--g950);font-weight:800}.grand-total strong{font-size:19px;color:var(--g900);font-variant-numeric:tabular-nums;white-space:nowrap}.btn{width:100%;min-height:48px;display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid transparent;border-radius:9px;padding:0 16px;font-size:13px;font-weight:700;line-height:1;margin-top:16px;transition:background .16s,transform .12s}.btn-primary{background:var(--g900);color:white}.btn-primary:hover:not(:disabled){background:var(--g800)}.btn-primary:active:not(:disabled){background:var(--g950);transform:translateY(1px)}.btn:disabled{opacity:.48;cursor:not-allowed}.summary-note{margin:11px 0 0;color:var(--ink3);font-size:10px;line-height:1.5;text-align:center}.notice{margin-top:14px;padding:11px 12px;border:1px solid #cfe4d4;border-radius:var(--r8);background:var(--successbg);color:#245a43;font-size:11px;line-height:1.5}.notice strong{display:block;margin-bottom:2px}.state-examples{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}.state-examples summary{cursor:pointer;color:var(--ink3);font-size:11px;font-weight:700}.state-examples summary:focus-visible{outline:0;box-shadow:var(--focus);border-radius:5px}.state-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.state-sample{padding:12px;border:1px solid var(--line);border-radius:var(--r12);background:#fff}.state-sample h3{font-size:11px;color:var(--g950);margin:0 0 8px}.skeleton{display:grid;gap:8px}.skel{height:10px;border-radius:8px;background:var(--mutedbg)}.skel.short{width:48%}.skel.long{width:75%}.skel-card{height:32px;border-radius:8px;background:var(--mutedbg)}.error-state{color:var(--error);font-size:10px;line-height:1.5}.error-state p{margin:0 0 8px}.retry{min-height:36px;border:1px solid #efd0cc;border-radius:8px;background:var(--errorbg);color:var(--error);font-size:10px;font-weight:700;padding:0 10px}.retry:hover{background:#f4d8d5}.loading-text{color:var(--ink3);font-size:10px;margin-top:7px;min-height:15px}.footer{border-top:1px solid var(--line);padding-top:18px;margin-top:38px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--ink3);font-size:10px}.footer a{color:var(--g800);font-weight:700}
+    @media(max-width:900px){.wrap{width:calc(100% - 48px)}.layout{grid-template-columns:minmax(0,1.25fr) minmax(260px,.85fr);gap:16px}.service-card{padding:16px}.summary{padding:17px}}
+    @media(max-width:700px){.wrap{width:calc(100% - 36px)}.topbar{height:64px}.top-step{display:none}main{padding:32px 0 44px}.intro{margin-bottom:22px}.layout{grid-template-columns:1fr}.summary{order:2}.catalog{order:1}.summary{position:static}.service-card{grid-template-columns:minmax(0,1fr) auto}.state-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:480px){.wrap{width:calc(100% - 32px)}.topbar{height:60px}.brand{font-size:13px}.brand-mark{width:31px;height:31px}.back{font-size:11px;gap:6px}.intro h1{font-size:32px}.intro p{font-size:14px}.catalog-head{align-items:flex-start;flex-direction:column;gap:4px}.service-card{grid-template-columns:1fr;gap:12px;padding:16px}.service-card h3{font-size:14px}.service-desc{font-size:12px}.service-side{display:flex;align-items:center;justify-content:space-between;gap:12px}.add-btn{min-width:102px}.service-meta{gap:12px}.summary{padding:17px}.state-grid{grid-template-columns:1fr}.footer{align-items:flex-start;flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-in"><a class="back" href="landing-nogotochki.html"><span aria-hidden="true">←</span> На главную</a><a class="brand" href="landing-nogotochki.html" aria-label="Ноготочки — на главную"><span class="brand-mark">н.</span><span>Ноготочки</span></a><div class="top-step"><b>01</b> / 03 · Выбор услуг</div></div></header>
+  <main class="wrap">
+    <div class="intro"><div class="eyebrow">Онлайн-запись · шаг 1</div><h1>Выберите услуги</h1><p>Можно добавить несколько услуг в один визит. Время и стоимость пересчитаются автоматически.</p></div>
+    <div class="layout">
+      <section class="catalog" aria-labelledby="catalog-title"><div class="catalog-head"><h2 id="catalog-title">Услуги салона</h2><span class="catalog-count" id="catalog-count">2 услуги</span></div>
+        <div class="filters" role="group" aria-label="Категории услуг"><button class="filter" type="button" data-filter="all" aria-pressed="true">Все услуги</button><button class="filter" type="button" data-filter="nails" aria-pressed="false">Маникюр</button><button class="filter" type="button" data-filter="brows" aria-pressed="false">Брови</button></div>
+        <div class="service-list" id="service-list">
+          <article class="service-card" data-id="manicure" data-category="nails"><div><div class="service-category">Маникюр</div><h3>Маникюр с покрытием</h3><p class="service-desc">Снятие, маникюр и однотонное покрытие.</p><div class="service-meta"><span class="duration">1 ч 30 мин</span><span class="price">2 400 ₽</span></div></div><div class="service-side"><button class="add-btn" type="button" data-toggle="manicure" aria-pressed="false">Добавить</button></div></article>
+          <article class="service-card" data-id="brows" data-category="brows"><div><div class="service-category">Брови</div><h3>Коррекция и окрашивание бровей</h3><p class="service-desc">Форма и оттенок с учётом ваших пожеланий.</p><div class="service-meta"><span class="duration">45 мин</span><span class="price">1 500 ₽</span></div></div><div class="service-side"><button class="add-btn" type="button" data-toggle="brows" aria-pressed="false">Добавить</button></div></article>
+        </div>
+        <details class="state-examples"><summary>Состояния загрузки списка</summary><div class="state-grid"><section class="state-sample"><h3>Загрузка</h3><div class="skeleton" role="status" aria-label="Загружаем услуги"><div class="skel short"></div><div class="skel long"></div><div class="skel-card"></div></div><div class="loading-text">Загружаем услуги…</div></section><section class="state-sample"><h3>Ошибка загрузки</h3><div class="error-state" id="error-sample"><p>Не удалось загрузить список. Проверьте соединение и попробуйте ещё раз.</p><button class="retry" type="button" id="retry">Повторить</button></div><div class="loading-text" id="retry-result" aria-live="polite"></div></section></div></details>
+      </section>
+      <aside class="summary" aria-labelledby="summary-title"><h2 id="summary-title">Ваш выбор <span id="selection-count" class="catalog-count">· 0 услуг</span></h2><div id="empty-summary" class="summary-empty"><b>Пока ничего не выбрано</b>Добавьте услугу, чтобы перейти к выбору мастера.</div><div id="selected-list" class="selected-list" aria-live="polite"></div><div class="totals"><div class="total-row"><span>Общая длительность</span><strong id="total-duration">—</strong></div><div class="total-row grand-total"><span>Итого</span><strong id="total-price">0 ₽</strong></div></div><button class="btn btn-primary" type="button" id="continue" disabled>Продолжить <span aria-hidden="true">→</span></button><p class="summary-note">Вход не нужен на этом шаге. Вы сможете войти позже.</p><div class="notice" id="continue-notice" role="status" hidden><strong>Выбор сохранён</strong>Следующий шаг — выбор мастера. Для продолжения запись не требует входа.</div></aside>
+    </div>
+    <footer class="footer"><span>Ноготочки · выбор услуг</span><a href="landing-nogotochki.html">Вернуться на лендинг</a></footer>
+  </main>
+  <script>
+    const services={
+      manicure:{name:'Маникюр с покрытием',duration:90,durationText:'1 ч 30 мин',price:2400},
+      brows:{name:'Коррекция и окрашивание бровей',duration:45,durationText:'45 мин',price:1500}
+    };
+    const STORAGE_SERVICES='nogotochki.booking.services';
+    const selected=new Set();
+    try{
+      const fromUrl=new URLSearchParams(location.search).get('services');
+      const initial=fromUrl!==null?fromUrl.split(','):JSON.parse(sessionStorage.getItem(STORAGE_SERVICES)||'[]');
+      initial.filter(id=>Object.hasOwn(services,id)).forEach(id=>selected.add(id));
+    }catch{}
+    const cards=[...document.querySelectorAll('.service-card')];
+    const selectedList=document.getElementById('selected-list');
+    const emptySummary=document.getElementById('empty-summary');
+    const countLabel=document.getElementById('selection-count');
+    const durationTotal=document.getElementById('total-duration');
+    const priceTotal=document.getElementById('total-price');
+    const continueButton=document.getElementById('continue');
+    const continueNotice=document.getElementById('continue-notice');
+    const rubles=new Intl.NumberFormat('ru-RU');
+    function plural(n,one,few,many){const x=n%100,unit=n%10;if(x>=11&&x<=14)return many;if(unit===1)return one;if(unit>=2&&unit<=4)return few;return many}
+    function formatDuration(minutes){const hours=Math.floor(minutes/60),rest=minutes%60;if(hours&&rest)return `${hours} ч ${rest} мин`;if(hours)return `${hours} ч`;return `${rest} мин`}
+    function render(){
+      let totalMinutes=0,totalPrice=0;
+      selectedList.replaceChildren();
+      selected.forEach(id=>{const service=services[id];totalMinutes+=service.duration;totalPrice+=service.price;
+        const row=document.createElement('div');row.className='selected-row';
+        const details=document.createElement('div');
+        const name=document.createElement('div');name.className='selected-name';name.textContent=service.name;
+        const meta=document.createElement('div');meta.className='selected-details';meta.textContent=`${service.durationText} · ${rubles.format(service.price)} ₽`;
+        details.append(name,meta);
+        const remove=document.createElement('button');remove.type='button';remove.className='remove-btn';remove.textContent='Убрать';remove.setAttribute('aria-label',`Убрать услугу «${service.name}»`);remove.addEventListener('click',()=>toggle(id));
+        row.append(details,remove);selectedList.append(row);
+      });
+      const count=selected.size;
+      countLabel.textContent=`· ${count} ${plural(count,'услуга','услуги','услуг')}`;
+      emptySummary.hidden=count>0;
+      durationTotal.textContent=count?formatDuration(totalMinutes):'—';
+      priceTotal.textContent=`${rubles.format(totalPrice)} ₽`;
+      continueButton.disabled=count===0;
+      cards.forEach(card=>{const isSelected=selected.has(card.dataset.id);card.classList.toggle('is-selected',isSelected);const button=card.querySelector('[data-toggle]');button.textContent=isSelected?'Убрать':'Добавить';button.setAttribute('aria-pressed',String(isSelected))});
+      try{sessionStorage.setItem(STORAGE_SERVICES,JSON.stringify([...selected]))}catch{}
+      continueNotice.hidden=true;
+    }
+    function toggle(id){if(selected.has(id))selected.delete(id);else selected.add(id);render()}
+    document.querySelectorAll('[data-toggle]').forEach(button=>button.addEventListener('click',()=>toggle(button.dataset.toggle)));
+    document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));const category=button.dataset.filter;cards.forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category})}));
+    continueButton.addEventListener('click',()=>{if(!selected.size)return;const ids=encodeURIComponent([...selected].join(','));window.location.href=`master-selection.html?services=${ids}`});
+    document.getElementById('retry').addEventListener('click',event=>{const button=event.currentTarget,result=document.getElementById('retry-result'),error=document.getElementById('error-sample');button.disabled=true;button.textContent='Загружаем…';result.textContent='';window.setTimeout(()=>{error.hidden=true;result.textContent='Список услуг обновлён.';button.disabled=false;button.textContent='Повторить';window.setTimeout(()=>{error.hidden=false;result.textContent=''},1800)},650)});
+    render();
+  </script>
+</body>
+</html>

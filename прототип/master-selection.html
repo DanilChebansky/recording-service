@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Выбор мастера — Ноготочки</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{--g950:#173d35;--g900:#1f5147;--g800:#28675a;--g700:#317b6a;--g100:#dcece4;--g50:#eff6f1;--sage:#718b78;--sage100:#e8eee6;--canvas:#faf9f5;--surface:#f6f7f2;--mutedbg:#f2f0e9;--ink:#24332e;--ink2:#58655f;--ink3:#7e8982;--line:#dfe5dd;--terra:#9b4e37;--terralite:#f5e4dc;--success:#27694f;--successbg:#e5f2e9;--warning:#805719;--warningbg:#fbf0d7;--error:#a23f3f;--errorbg:#f9e7e5;--info:#365f7a;--infobg:#e8f1f7;--shadow:0 12px 32px #18382c0a;--shadow-sm:0 2px 8px #18382c0a;--r8:8px;--r12:12px;--r18:18px;--focus:0 0 0 3px #68a58c66;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--surface);color:var(--ink);font:400 16px/1.6 var(--font);-webkit-font-smoothing:antialiased}button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}[hidden]{display:none!important}.wrap{width:min(1120px,calc(100% - 64px));margin-inline:auto}
+    .topbar{height:72px;border-bottom:1px solid var(--line);background:#f6f7f2ed}.topbar-in{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}.back{display:inline-flex;align-items:center;gap:9px;color:var(--ink2);font-size:13px;font-weight:600;min-height:44px;padding:0 8px;border-radius:8px}.back:hover{color:var(--g900);background:var(--g50)}.back:focus-visible,.btn:focus-visible,.select-master:focus-visible,.retry:focus-visible{outline:0;box-shadow:var(--focus)}.brand{display:flex;align-items:center;gap:10px;color:var(--g950);font-size:14px;font-weight:800}.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--g900);color:white;display:grid;place-items:center;font-size:16px}.top-step{font-size:11px;color:var(--ink3);font-weight:600}.top-step b{color:var(--g900)}
+    main{padding:40px 0 64px}.progress{display:flex;align-items:center;gap:9px;color:var(--ink3);font-size:11px;font-weight:600;margin-bottom:25px}.progress .current{color:var(--g900);font-weight:800}.progress-sep{color:var(--line)}.intro{margin-bottom:22px}.eyebrow{font-size:10px;color:var(--g700);font-weight:800;letter-spacing:.13em;text-transform:uppercase}.intro h1{color:var(--g950);font-size:clamp(32px,4vw,42px);line-height:1.16;letter-spacing:-.05em;margin:8px 0}.intro p{font-size:15px;color:var(--ink2);max-width:680px;margin:0}
+    .service-summary{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid var(--line);border-radius:var(--r12);background:var(--canvas);padding:15px 18px;margin-bottom:25px}.summary-label{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);font-weight:800;margin-bottom:5px}.summary-items{display:flex;gap:7px;flex-wrap:wrap}.summary-chip{font-size:11px;color:var(--g900);background:var(--g50);border:1px solid #d4e4d8;border-radius:24px;padding:5px 10px}.summary-total{white-space:nowrap;color:var(--ink2);font-size:12px}.summary-total strong{display:block;color:var(--g950);font-size:15px;font-variant-numeric:tabular-nums}.summary-empty{color:var(--ink2);font-size:12px}.summary-empty a{color:var(--g800);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+    .section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 14px}.section-heading h2{margin:0;color:var(--g950);font-size:17px}.section-heading p{margin:0;color:var(--ink3);font-size:11px}.master-list{display:grid;gap:12px}.master-card{border:1px solid var(--line);border-radius:var(--r12);background:#fff;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:15px;transition:border-color .16s,background .16s,box-shadow .16s}.master-card:hover{border-color:#a9c5b2;box-shadow:var(--shadow-sm)}.master-card.selected{border-color:var(--g700);background:var(--g50);box-shadow:0 0 0 2px #317b6a1a}.avatar{width:56px;height:56px;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--sage100);color:var(--g900);font-size:16px;font-weight:800;letter-spacing:-.04em}.avatar.brow{background:var(--terralite);color:var(--terra)}.avatar.any{background:var(--g900);color:white;font-size:12px;letter-spacing:0}.master-name{font-size:14px;font-weight:800;color:var(--ink);margin:0 0 2px}.master-specialty{font-size:12px;color:var(--ink2);margin:0 0 5px}.master-fit{font-size:10px;color:var(--sage);margin:0}.select-master{min-width:122px;min-height:44px;border:1px solid #d4e4d8;border-radius:9px;background:var(--g50);color:var(--g900);font-size:12px;font-weight:700;padding:0 14px}.select-master:hover{background:var(--g100)}.master-card.selected .select-master{background:var(--g900);border-color:var(--g900);color:#fff}.master-card.selected .select-master:hover{background:var(--g800)}
+    .empty-state,.error-state{border:1px solid var(--line);border-radius:var(--r12);background:#fff;padding:24px;text-align:center}.state-mark{width:40px;height:40px;margin:0 auto 10px;border-radius:12px;background:var(--g50);color:var(--g800);display:grid;place-items:center;font-size:17px}.error-state .state-mark{background:var(--errorbg);color:var(--error)}.empty-state h2,.error-state h2{font-size:15px;color:var(--g950);margin:0 0 5px}.empty-state p,.error-state p{font-size:12px;color:var(--ink2);max-width:510px;margin:0 auto 14px}.btn{min-height:44px;display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid transparent;border-radius:9px;padding:0 17px;font-size:12px;font-weight:700;line-height:1;transition:background .16s,transform .12s}.btn-primary{background:var(--g900);color:#fff}.btn-primary:hover:not(:disabled){background:var(--g800)}.btn-primary:active:not(:disabled){background:var(--g950);transform:translateY(1px)}.btn-secondary{background:var(--g50);color:var(--g900);border-color:#d4e4d8}.btn-secondary:hover{background:var(--g100)}.btn:disabled{opacity:.48;cursor:not-allowed}.retry{min-height:40px;border:1px solid #efd0cc;border-radius:9px;background:var(--errorbg);color:var(--error);font-size:11px;font-weight:700;padding:0 13px}.retry:hover{background:#f4d8d5}
+    .loading-list{display:grid;gap:12px}.skeleton-card{height:94px;border:1px solid var(--line);border-radius:var(--r12);background:#fff;padding:18px;display:flex;align-items:center;gap:14px}.skeleton-avatar{width:56px;height:56px;border-radius:50%;background:var(--mutedbg);flex:none}.skeleton-lines{display:grid;gap:9px;flex:1}.skeleton-line{height:10px;border-radius:8px;background:var(--mutedbg)}.skeleton-line.short{width:38%}.skeleton-line.long{width:68%}.loading-label{font-size:12px;color:var(--ink3);margin-bottom:10px}.retry-status{font-size:11px;color:var(--ink3);margin-top:8px;min-height:17px}
+    .footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--ink3);font-size:10px}.footer a{color:var(--g800);font-weight:700}.continue-row{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:16px}.continue-help{color:var(--ink3);font-size:11px;max-width:480px}.continue-notice{margin-top:14px;padding:12px 14px;border:1px solid #cfe4d4;border-radius:var(--r8);background:var(--successbg);color:#245a43;font-size:11px;line-height:1.5}.continue-notice strong{display:block;margin-bottom:2px}
+    @media(max-width:720px){.wrap{width:calc(100% - 40px)}.topbar{height:64px}.top-step{display:none}main{padding:31px 0 48px}.service-summary{align-items:flex-start;flex-direction:column;gap:10px}.summary-total{display:flex;align-items:baseline;gap:8px}.summary-total strong{display:inline}.section-heading{align-items:flex-start;flex-direction:column;gap:4px}}
+    @media(max-width:520px){.wrap{width:calc(100% - 32px)}.topbar{height:60px}.brand{font-size:13px}.brand-mark{width:31px;height:31px}.back{font-size:11px;gap:6px}.intro h1{font-size:32px}.intro p{font-size:14px}.master-card{grid-template-columns:auto minmax(0,1fr);padding:15px;gap:12px}.avatar{width:48px;height:48px;font-size:14px}.select-master{grid-column:1/-1;width:100%}.master-card .master-info{min-width:0}.continue-row{align-items:stretch;flex-direction:column-reverse}.continue-row .btn{width:100%}.footer{align-items:flex-start;flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-in"><a class="back" id="back-to-services" href="services.html"><span aria-hidden="true">←</span> К услугам</a><a class="brand" href="landing-nogotochki.html" aria-label="Ноготочки"><span class="brand-mark">н.</span><span>Ноготочки</span></a><div class="top-step"><b>02</b> / 03 · Выбор мастера</div></div></header>
+  <main class="wrap">
+    <nav class="progress" aria-label="Шаги записи"><span>Услуги</span><span class="progress-sep">/</span><span class="current" aria-current="step">Мастер</span><span class="progress-sep">/</span><span>Дата и время</span></nav>
+    <section class="intro"><div class="eyebrow">Онлайн-запись · шаг 2</div><h1>Выберите мастера</h1><p>Покажем специалистов, которые подходят для всех услуг в вашем визите.</p></section>
+    <section class="service-summary" aria-labelledby="service-summary-title"><div><div class="summary-label" id="service-summary-title">Ваши услуги</div><div id="service-summary-content" class="summary-items"></div><div id="service-summary-empty" class="summary-empty" hidden>Услуги не выбраны. <a href="services.html">Вернуться и выбрать услуги</a>.</div></div><div class="summary-total"><span>Общая длительность</span><strong id="summary-duration">—</strong></div></section>
+    <section aria-labelledby="masters-title"><div class="section-heading"><h2 id="masters-title">Подходящие мастера</h2><p>Свободное время для записи проверим в календаре.</p></div><div class="loading-label" id="loading-label" role="status">Загружаем мастеров…</div><div class="loading-list" id="loading-list" aria-hidden="true"><div class="skeleton-card"><div class="skeleton-avatar"></div><div class="skeleton-lines"><div class="skeleton-line short"></div><div class="skeleton-line long"></div></div></div><div class="skeleton-card"><div class="skeleton-avatar"></div><div class="skeleton-lines"><div class="skeleton-line short"></div><div class="skeleton-line long"></div></div></div></div><div class="master-list" id="master-list" hidden></div><div class="empty-state" id="empty-state" hidden><div class="state-mark" aria-hidden="true">⌁</div><h2>Нет мастера для всех выбранных услуг</h2><p>В этом примере Мария принимает на маникюр, а Алина — на оформление бровей. Один мастер должен выполнить весь набор. Уберите одну из услуг или вернитесь к выбору.</p><a class="btn btn-secondary" href="services.html">Вернуться к услугам</a></div><div class="empty-state" id="no-services-state" hidden><div class="state-mark" aria-hidden="true">＋</div><h2>Сначала выберите услуги</h2><p>Вернитесь к списку услуг, чтобы выбрать одну или несколько позиций для визита.</p><a class="btn btn-secondary" href="services.html">Выбрать услуги</a></div><div class="error-state" id="error-state" hidden><div class="state-mark" aria-hidden="true">!</div><h2>Не удалось загрузить список мастеров</h2><p>Проверьте доступность выбранных услуг и попробуйте обновить список.</p><button class="retry" id="retry" type="button">Повторить</button><div class="retry-status" id="retry-status" aria-live="polite"></div></div></section>
+    <div class="continue-row"><p class="continue-help">Для одного визита можно выбрать только одного мастера. Вход на этом шаге не нужен.</p><button class="btn btn-primary" id="continue" type="button" disabled>Продолжить к календарю <span aria-hidden="true">→</span></button></div><div class="continue-notice" id="continue-notice" role="status" hidden><strong>Выбор мастера сохранён</strong>Следующий шаг — календарь. Экран календаря пока не подключён.</div>
+    <footer class="footer"><span>Ноготочки · выбор мастера</span><a href="landing-nogotochki.html">На главную</a></footer>
+  </main>
+  <script>
+    const STORAGE_SERVICES='nogotochki.booking.services';
+    const STORAGE_MASTER='nogotochki.booking.master';
+    const serviceData={manicure:{name:'Маникюр с покрытием',minutes:90},brows:{name:'Коррекция и окрашивание бровей',minutes:45}};
+    const masterData=[
+      {id:'maria',name:'Мария Иванова',specialty:'Мастер ногтевого сервиса',avatar:'МИ',category:'nails'},
+      {id:'alina',name:'Алина Петрова',specialty:'Мастер по оформлению бровей',avatar:'АП',category:'brows'}
+    ];
+    const summaryContent=document.getElementById('service-summary-content');
+    const summaryEmpty=document.getElementById('service-summary-empty');
+    const summaryDuration=document.getElementById('summary-duration');
+    const loadingLabel=document.getElementById('loading-label');
+    const loadingList=document.getElementById('loading-list');
+    const masterList=document.getElementById('master-list');
+    const emptyState=document.getElementById('empty-state');
+    const noServicesState=document.getElementById('no-services-state');
+    const errorState=document.getElementById('error-state');
+    const continueButton=document.getElementById('continue');
+    const continueNotice=document.getElementById('continue-notice');
+    const serviceIds=new Set();
+    let chosenMaster='';
+    let storageError=false;
+    function readState(){
+      try{
+        const fromUrl=new URLSearchParams(location.search).get('services');
+        const ids=fromUrl!==null?fromUrl.split(','):JSON.parse(sessionStorage.getItem(STORAGE_SERVICES)||'[]');
+        if(!Array.isArray(ids))throw new Error('invalid services');
+        serviceIds.clear();ids.filter(id=>Object.hasOwn(serviceData,id)).forEach(id=>serviceIds.add(id));
+        try{chosenMaster=new URLSearchParams(location.search).get('master')||sessionStorage.getItem(STORAGE_MASTER)||''}catch{chosenMaster=new URLSearchParams(location.search).get('master')||''}
+      }catch{storageError=true}
+    }
+    function durationLabel(minutes){const hours=Math.floor(minutes/60),rest=minutes%60;if(hours&&rest)return `${hours} ч ${rest} мин`;if(hours)return `${hours} ч`;return `${rest} мин`}
+    function compatibleMasters(){
+      const needs=new Set([...serviceIds].map(id=>id==='manicure'?'nails':'brows'));
+      return masterData.filter(master=>[...needs].every(category=>category===master.category));
+    }
+    function makeMasterCard(master,isAny=false){
+      const card=document.createElement('article');card.className='master-card';card.dataset.id=master.id;
+      if(chosenMaster===master.id)card.classList.add('selected');
+      const avatar=document.createElement('div');avatar.className=`avatar${master.id==='alina'?' brow':''}${isAny?' any':''}`;avatar.textContent=isAny?'ЛЮБОЙ':master.avatar;avatar.setAttribute('aria-hidden','true');
+      const info=document.createElement('div');info.className='master-info';
+      const name=document.createElement('h3');name.className='master-name';name.textContent=master.name;
+      const specialty=document.createElement('p');specialty.className='master-specialty';specialty.textContent=master.specialty;
+      const fit=document.createElement('p');fit.className='master-fit';fit.textContent=isAny?'Подберём специалиста для выбранной услуги':'Подходит для всех выбранных услуг';
+      info.append(name,specialty,fit);
+      const button=document.createElement('button');button.type='button';button.className='select-master';button.textContent=chosenMaster===master.id?'Выбрано':'Выбрать';button.setAttribute('aria-pressed',String(chosenMaster===master.id));button.addEventListener('click',()=>selectMaster(master.id));
+      card.append(avatar,info,button);return card;
+    }
+    function renderSummary(){
+      summaryContent.replaceChildren();let minutes=0;
+      [...serviceIds].forEach(id=>{const service=serviceData[id];if(!service)return;minutes+=service.minutes;const chip=document.createElement('span');chip.className='summary-chip';chip.textContent=service.name;summaryContent.append(chip)});
+      const backLink=document.getElementById('back-to-services');
+      backLink.href=serviceIds.size?`services.html?services=${encodeURIComponent([...serviceIds].join(','))}`:'services.html';
+      summaryEmpty.hidden=serviceIds.size>0;summaryContent.hidden=serviceIds.size===0;summaryDuration.textContent=minutes?durationLabel(minutes):'—';
+    }
+    function renderMasters(){
+      masterList.replaceChildren();
+      if(storageError){errorState.hidden=false;masterList.hidden=true;emptyState.hidden=true;noServicesState.hidden=true;continueButton.disabled=true;return}
+      if(!serviceIds.size){noServicesState.hidden=false;masterList.hidden=true;emptyState.hidden=true;continueButton.disabled=true;return}
+      const eligible=compatibleMasters();
+      if(!eligible.length){emptyState.hidden=false;masterList.hidden=true;noServicesState.hidden=true;continueButton.disabled=true;return}
+      eligible.forEach(master=>masterList.append(makeMasterCard(master)));
+      masterList.append(makeMasterCard({id:'any',name:'Любой подходящий мастер',specialty:'Один специалист выполнит все выбранные услуги',category:'any'},true));
+      masterList.hidden=false;emptyState.hidden=true;noServicesState.hidden=true;errorState.hidden=true;continueButton.disabled=!eligible.some(master=>master.id===chosenMaster)&&chosenMaster!=='any';
+    }
+    function render(){renderSummary();renderMasters()}
+    function selectMaster(id){chosenMaster=id;try{sessionStorage.setItem(STORAGE_MASTER,id)}catch{}render();continueNotice.hidden=true}
+    function showLoading(){loadingLabel.hidden=false;loadingList.hidden=false;masterList.hidden=true;emptyState.hidden=true;noServicesState.hidden=true;errorState.hidden=true;continueButton.disabled=true}
+    function finishLoading(){loadingLabel.hidden=true;loadingList.hidden=true;render()}
+    function load(){showLoading();window.setTimeout(finishLoading,220)}
+    document.getElementById('retry').addEventListener('click',()=>{document.getElementById('retry-status').textContent='';storageError=false;readState();load()});
+    continueButton.addEventListener('click',()=>{if(continueButton.disabled)return;try{sessionStorage.setItem(STORAGE_MASTER,chosenMaster)}catch{}const services=encodeURIComponent([...serviceIds].join(','));window.location.href=`date-time.html?services=${services}&master=${encodeURIComponent(chosenMaster)}`});
+    readState();renderSummary();load();
+  </script>
+</body>
+</html>
