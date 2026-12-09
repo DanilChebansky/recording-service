@@ -40,8 +40,11 @@
     const STORAGE_MASTER='nogotochki.booking.master';
     const STORAGE_DATE='nogotochki.booking.date';
     const STORAGE_TIME='nogotochki.booking.time';
+    const STORAGE_AVAILABILITY='nogotochki.availability.demo.v1';
     const serviceData={manicure:{name:'Маникюр с покрытием',minutes:90},brows:{name:'Коррекция и окрашивание бровей',minutes:45}};
-    const masterData={maria:{name:'Мария Иванова',categories:['manicure']},alina:{name:'Алина Петрова',categories:['brows']},any:{name:'Любой подходящий мастер',categories:['manicure','brows']}};
+    const PROFILE_STORAGE='nogotochki.admin.masters.demo.v1';
+    const masterData={maria:{name:'Мария Иванова',categories:['manicure'],bookable:true},alina:{name:'Алина Петрова',categories:['brows'],bookable:true},any:{name:'Любой подходящий мастер',categories:['manicure','brows'],bookable:true}};
+    try{const saved=JSON.parse(sessionStorage.getItem(PROFILE_STORAGE)||'null');if(Array.isArray(saved))saved.forEach(item=>{masterData[item.id]={name:item.name,categories:Array.isArray(item.services)?item.services:[],bookable:item.bookable!==false}})}catch{}
     const params=new URLSearchParams(location.search);
     const serviceIds=new Set();let masterId='';let visitMinutes=0;let monthOffset=0;let selectedDate='';let selectedTime='';let loadError=false;
     const contextItems=document.getElementById('context-items'),missingContext=document.getElementById('missing-context'),totalDuration=document.getElementById('total-duration');
@@ -56,7 +59,7 @@
       }catch{return false}
       try{masterId=params.get('master')||sessionStorage.getItem(STORAGE_MASTER)||''}catch{masterId=params.get('master')||''}
       if(!serviceIds.size||!masterData[masterId])return false;
-      const needs=[...serviceIds];if(!needs.every(id=>masterData[masterId].categories.includes(id)))return false;
+      const needs=[...serviceIds];if(masterId==='any'){if(!Object.entries(masterData).some(([id,master])=>id!=='any'&&master.bookable!==false&&needs.every(service=>master.categories.includes(service))))return false}else if(masterData[masterId].bookable===false||!needs.every(id=>masterData[masterId].categories.includes(id)))return false;
       visitMinutes=[...serviceIds].reduce((sum,id)=>sum+serviceData[id].minutes,0);
       return true;
     }
@@ -71,8 +74,19 @@
       const day=date.getDate(),month=date.getMonth();
       if(date<startOfToday()||date.getDay()===0||day%7===0||day%11===0)return [];
       const starts=['09:30','11:30','14:00','16:00'];
-      const occupied=(day+month)%4;
-      return starts.map((time,index)=>{const [h,m]=time.split(':').map(Number),end=h*60+m+visitMinutes;return {time,busy:index===occupied,fits:end<=18*60}}).filter(slot=>slot.fits);
+      const occupied=(day+month)%4,dateKey=keyFor(date),endOfDay=18*60;
+      let availability={};try{availability=JSON.parse(sessionStorage.getItem(STORAGE_AVAILABILITY)||'{}')||{}}catch{}
+      const defaults=[
+        {key:'demo-admin-01',date:keyFor(startOfToday()),masterId:'maria',time:'10:00–11:30',statusId:'confirmed'},
+        {key:'demo-admin-02',date:keyFor(startOfToday()),masterId:'alina',time:'11:30–12:15',statusId:'waiting'}
+      ];
+      const appointments=defaults.map(item=>{try{return {...item,...(JSON.parse(sessionStorage.getItem(`nogotochki.admin.booking.${item.key}`)||'null')||{})}}catch{return item}}).filter(item=>item.date===dateKey&&item.statusId!=='cancelled'&&item.status!=='Отменена');
+      const toMinutes=value=>{if(!/^\d{2}:\d{2}$/.test(value||''))return NaN;const [h,m]=value.split(':').map(Number);return h*60+m};
+      const appointmentBlocks=(master,time,end)=>appointments.filter(item=>item.masterId===master).some(item=>{const [startText,endText]=(item.time||'').split('–');const start=toMinutes(startText),endAt=toMinutes(endText);return Number.isFinite(start)&&Number.isFinite(endAt)&&start<end&&time<endAt});
+      const unavailableBlocks=(intervals,time,end)=>intervals.some(item=>{const start=toMinutes(item.start),finish=toMinutes(item.end);return Number.isFinite(start)&&Number.isFinite(finish)&&start<end&&time<finish});
+      const insideWork=(intervals,time,end)=>intervals.some(item=>{const start=toMinutes(item.start),finish=toMinutes(item.end);return Number.isFinite(start)&&Number.isFinite(finish)&&time>=start&&end<=finish});
+      const eligible=masterId==='any'?Object.entries(masterData).filter(([id,master])=>id!=='any'&&master.bookable!==false&&[...serviceIds].every(service=>master.categories.includes(service))).map(([id])=>id):[masterId];
+      return starts.map((time,index)=>{const start=toMinutes(time),end=start+visitMinutes,fits=end<=endOfDay;const busyByMaster=eligible.map(id=>{const saved=availability[id]?.[dateKey],booked=appointmentBlocks(id,start,end);if(saved)return !fits||!insideWork(saved.work||[],start,end)||unavailableBlocks(saved.unavailable||[],start,end)||booked;return index===occupied||booked});return {time,busy:busyByMaster.length?busyByMaster.every(Boolean):true,fits}}).filter(slot=>slot.fits);
     }
     function writeState(){
       const services=[...serviceIds].join(',');

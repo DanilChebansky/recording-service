@@ -11,10 +11,10 @@ This archive is the source of truth for turning the design into production code.
 
 ## Source map
 - Primary entry: `index.html`
-- HTML screens detected: 8
+- HTML screens detected: 25
 - Stylesheets detected: 0
 - Script/component files detected: 0
-- Supporting assets detected: 0
+- Supporting assets detected: 5
 
 ## Responsive contract
 Validate the implementation across this 2025–2026 viewport matrix:
@@ -63,13 +63,30 @@ For responsive web exports, treat these as a modern breakpoint system for one ad
 8. Compare final screenshots against the export at 360×800, 390×844, 430×932, 820×1180, 1024×768, 1366×768, 1440×900, and 1920×1080 before declaring done.
 
 ## Entry points
+- `admin-availability.html`
+- `admin-booking-details.html`
+- `admin-booking-edit.html`
+- `admin-master-profile.html`
+- `admin-masters.html`
+- `admin-records.html`
+- `admin-schedule.html`
+- `admin-services.html`
+- `booking-cancel.html`
 - `booking-created.html`
+- `booking-details.html`
+- `booking-reschedule.html`
 - `booking-review.html`
+- `client-account.html`
 - `date-time.html`
 - `index.html`
 - `landing-nogotochki.html`
+- `login.html`
+- `master-booking-details.html`
+- `master-schedule.html`
 - `master-selection.html`
+- `password-recovery.html`
 - `prototype-navigation-map.html`
+- `registration.html`
 - `services.html`
 
 ## Styles
@@ -79,7 +96,11 @@ For responsive web exports, treat these as a modern breakpoint system for one ad
 - None detected
 
 ## Assets and supporting files
-- None detected
+- `screenshot-2026-12-04T10-22-29-207Z.png`
+- `screenshot-2026-12-04T17-57-15-408Z.png`
+- `screenshot-2026-12-04T21-58-30-496Z.png`
+- `screenshot-2026-12-04T21-58-47-557Z.png`
+- `screenshot-2026-12-05T22-31-13-375Z.png`
 
 ## Coding checklist for AI tools
 1. Inspect `index.html` and `DESIGN-MANIFEST.json` first and identify reusable components before coding.

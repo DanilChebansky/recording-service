@@ -4,37 +4,142 @@
   "entryFile": "index.html",
   "sourceFiles": {
     "all": [
+      "admin-availability.html",
+      "admin-booking-details.html",
+      "admin-booking-edit.html",
+      "admin-master-profile.html",
+      "admin-masters.html",
+      "admin-records.html",
+      "admin-schedule.html",
+      "admin-services.html",
+      "booking-cancel.html",
       "booking-created.html",
+      "booking-details.html",
+      "booking-reschedule.html",
       "booking-review.html",
+      "client-account.html",
       "date-time.html",
       "index.html",
       "landing-nogotochki.html",
+      "login.html",
+      "master-booking-details.html",
+      "master-schedule.html",
       "master-selection.html",
+      "password-recovery.html",
       "prototype-navigation-map.html",
+      "registration.html",
+      "screenshot-2026-12-04T10-22-29-207Z.png",
+      "screenshot-2026-12-04T17-57-15-408Z.png",
+      "screenshot-2026-12-04T21-58-30-496Z.png",
+      "screenshot-2026-12-04T21-58-47-557Z.png",
+      "screenshot-2026-12-05T22-31-13-375Z.png",
       "services.html"
     ],
     "html": [
+      "admin-availability.html",
+      "admin-booking-details.html",
+      "admin-booking-edit.html",
+      "admin-master-profile.html",
+      "admin-masters.html",
+      "admin-records.html",
+      "admin-schedule.html",
+      "admin-services.html",
+      "booking-cancel.html",
       "booking-created.html",
+      "booking-details.html",
+      "booking-reschedule.html",
       "booking-review.html",
+      "client-account.html",
       "date-time.html",
       "index.html",
       "landing-nogotochki.html",
+      "login.html",
+      "master-booking-details.html",
+      "master-schedule.html",
       "master-selection.html",
+      "password-recovery.html",
       "prototype-navigation-map.html",
+      "registration.html",
       "services.html"
     ],
     "css": [],
     "scriptsAndComponents": [],
-    "assets": []
+    "assets": [
+      "screenshot-2026-12-04T10-22-29-207Z.png",
+      "screenshot-2026-12-04T17-57-15-408Z.png",
+      "screenshot-2026-12-04T21-58-30-496Z.png",
+      "screenshot-2026-12-04T21-58-47-557Z.png",
+      "screenshot-2026-12-05T22-31-13-375Z.png"
+    ]
   },
   "screens": [
+    {
+      "file": "admin-availability.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "admin-booking-details.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "admin-booking-edit.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "admin-master-profile.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "admin-masters.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "admin-records.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "admin-schedule.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "admin-services.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "booking-cancel.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
     {
       "file": "booking-created.html",
       "role": "screen",
       "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
     },
     {
+      "file": "booking-details.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "booking-reschedule.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
       "file": "booking-review.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "client-account.html",
       "role": "screen",
       "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
     },
@@ -54,12 +159,37 @@
       "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
     },
     {
+      "file": "login.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "master-booking-details.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "master-schedule.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
       "file": "master-selection.html",
       "role": "screen",
       "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
     },
     {
+      "file": "password-recovery.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
       "file": "prototype-navigation-map.html",
+      "role": "screen",
+      "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
+    },
+    {
+      "file": "registration.html",
       "role": "screen",
       "implementationNote": "Preserve visual hierarchy, responsive behavior, and interactive states from this screen."
     },

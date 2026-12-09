@@ -52,7 +52,7 @@
         $('duration-total').textContent=durationText(duration);$('price-total').textContent=`${rubles.format(price)} ₽`;$('master-value').textContent=MASTER[booking.master];$('date-value').textContent=`${dateText} · ${booking.time}`;$('demo-tag').hidden=!(booking.demo||demoMode);$('demo-tag').textContent='Демонстрационный режим · запись не сохранена';
       }
       function makeLink(text,href,kind='secondary'){const a=document.createElement('a');a.className=`btn btn-${kind}`;a.textContent=text;a.href=href;return a}
-      function accountButton(){const b=document.createElement('button');b.type='button';b.className='btn btn-primary';b.textContent='Перейти в личный кабинет';b.addEventListener('click',()=>{$('account-status').textContent='Личный кабинет пока не подключён в этой версии.'});return b}
+      function accountButton(){const a=document.createElement('a');a.className='btn btn-primary';a.href='client-account.html';a.textContent='Перейти в личный кабинет';return a}
       function calendarLink(){const q=new URLSearchParams({services:booking.ids.join(','),master:booking.master,date:booking.date,time:'none'});return `date-time.html?${q.toString()}`}
       function showNotice(kind,title,message){const notice=$('result-notice');notice.className=`notice ${kind}`;notice.replaceChildren();const strong=document.createElement('strong');strong.textContent=title;const copy=document.createElement('span');copy.textContent=message;notice.append(strong,copy);notice.hidden=false}
       function renderState(state){
