@@ -1,0 +1,26 @@
+# Detect text files and normalize text line endings in the repository.
+* text=auto
+
+# Keep source code, configuration, SQL and documentation consistent across platforms.
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.env.example text eol=lf
+
+# Do not normalize binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.zip binary
+*.docx binary
+*.pdf binary

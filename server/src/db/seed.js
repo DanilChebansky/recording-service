@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hashPassword } from '../security/password.js';
 import { openDatabase } from './connection.js';
+import { writeBooking } from './booking-write.js';
 
 if (process.env.NODE_ENV === 'production') {
   throw new Error('Development seed data cannot be applied when NODE_ENV=production.');
@@ -259,32 +260,23 @@ function ensureBooking(database, fixture) {
   const durationMs = fixture.service.duration * 60_000;
   const endsAt = new Date(Date.parse(startsAt) + durationMs).toISOString().replace(/\.\d{3}Z$/, 'Z');
   const now = utcNow();
-  const existing = database.prepare('SELECT id FROM bookings WHERE public_code = ?').get(fixture.publicCode);
-  let bookingId;
-  const values = [fixture.clientPersonId, fixture.masterId, startsAt, endsAt, now];
-
-  if (existing) {
-    bookingId = existing.id;
-    database.prepare(`
-      UPDATE bookings SET client_person_id = ?, master_id = ?, starts_at = ?, ends_at = ?,
-        status = 'confirmed', client_note = NULL, updated_at = ?, cancelled_at = NULL, cancelled_by_user_id = NULL
-      WHERE id = ?
-    `).run(...values, bookingId);
-  } else {
-    const result = database.prepare(`
-      INSERT INTO bookings
-        (public_code, client_person_id, master_id, starts_at, ends_at, status, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, 'confirmed', ?, ?)
-    `).run(fixture.publicCode, ...values.slice(0, 4), now, now);
-    bookingId = Number(result.lastInsertRowid);
-  }
-
-  database.prepare('DELETE FROM booking_services WHERE booking_id = ? AND position <> 1').run(bookingId);
-  database.prepare(`
-    INSERT INTO booking_services (booking_id, service_version_id, position)
-    VALUES (?, ?, 1)
-    ON CONFLICT (booking_id, position) DO UPDATE SET service_version_id = excluded.service_version_id
-  `).run(bookingId, fixture.service.versionId);
+  const existing = database.prepare('SELECT id, created_at FROM bookings WHERE public_code = ?').get(fixture.publicCode);
+  const bookingId = writeBooking(database, {
+    id: existing?.id ?? null,
+    publicCode: fixture.publicCode,
+    clientPersonId: fixture.clientPersonId,
+    masterId: fixture.masterId,
+    startsAt,
+    endsAt,
+    status: 'confirmed',
+    intentionalOverlap: false,
+    clientNote: null,
+    createdAt: existing?.created_at ?? now,
+    updatedAt: now,
+    cancelledAt: null,
+    cancelledByUserId: null,
+    serviceVersionIds: [fixture.service.versionId],
+  });
   return { id: bookingId, publicCode: fixture.publicCode, startsAt, endsAt, masterId: fixture.masterId };
 }
 
