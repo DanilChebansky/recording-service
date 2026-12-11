@@ -17,12 +17,14 @@ Set `DEV_ADMIN_PASSWORD`, `DEV_MASTER_PASSWORD`, and `DEV_CLIENT_PASSWORD` in th
 The built-in `node:sqlite` API is still marked experimental by Node.js. The module is enabled without `--experimental-sqlite` on Node 24, but pinning the runtime line and validating upgrades on staging remain important.
 # Booking API
 
-Run `npm run db:migrate`, configure `AUTH_SECRET` (at least 32 characters in production), then `npm start`. The API listens on `PORT` (3000 by default). All request and response bodies use JSON. Protected routes accept `Authorization: Bearer <token>`.
+Run `npm run db:migrate`, configure the ignored project-root `.env` from `.env.example`, then `npm start`. The API listens on `PORT` (3000 by default). All request and response bodies use JSON. Protected routes accept `Authorization: Bearer <token>`. Bearer tokens are random, expire after `AUTH_TOKEN_TTL_MINUTES` (default 480), and only their SHA-256 hashes are stored in `auth_sessions`.
 
 The product passport includes e-mail password recovery. It is not implemented yet because no mail delivery provider is configured; reset-token storage alone cannot securely deliver a recovery link.
 
 ## Endpoints
 
+| Method and path | Access | Purpose |
+|---|---|---|
 | `GET /api/me` | Authenticated | Return own profile and roles. |
 | `PATCH /api/me` | Authenticated | Update own name, phone, and e-mail. |
 | `GET /api/notifications` | Authenticated | List the signed-in account’s internal notifications. |
@@ -35,22 +37,20 @@ The product passport includes e-mail password recovery. It is not implemented ye
 | `POST /api/admin/schedule/blocks` | Admin | Add a UTC block if it does not conflict with an active booking. |
 | `DELETE /api/admin/schedule/blocks/{id}` | Admin | Remove a schedule block. |
 
-| Method and path | Access | Purpose |
-|---|---|---|
 | `POST /api/auth/register` | Public | Create a client account and return a bearer token. Body: `firstName`, `lastName`, `email`, `password`, optional `phone`. |
 | `POST /api/auth/login` | Public | Verify credentials and return a bearer token. |
 | `POST /api/auth/logout` | Authenticated | Revoke this process-local token and clear the caller's holds. |
 | `GET /api/services` | Public | Return active services with current name, description, duration and price in minor currency units. |
 | `GET /api/masters?serviceId=1&serviceId=2` | Public | Return bookable active masters, optionally those capable of all requested services. |
 | `GET /api/availability?masterId=1&date=YYYY-MM-DD&serviceId=1&serviceId=2` | Public | Calculate starts in salon local-date schedule, excluding active bookings, blocks and holds. Each visit uses total selected-service duration. Times are returned in UTC. |
-| `POST /api/holds` | Authenticated | Hold an available start for `HOLD_MINUTES` (default 5). Body: `masterId`, `date`, UTC `startsAt`, `serviceIds`. Returns opaque `holdToken` and `expiresAt`. |
-| `DELETE /api/holds/{holdToken}` | Authenticated | Release the caller's hold. Expired holds are also swept automatically. |
+| `POST /api/holds` | Client | Hold an available start for `HOLD_MINUTES` (default 5). Body: `masterId`, `date`, UTC `startsAt`, `serviceIds`. Returns opaque `holdToken` and `expiresAt`. |
+| `DELETE /api/holds/{holdToken}` | Client | Release the caller's hold. Expired holds are also swept automatically. |
 | `POST /api/bookings` | Client | Create a confirmed booking with `masterId`, UTC `startsAt`, `serviceIds`, optional `clientNote`, and optional `holdToken`. Availability is checked again inside `BEGIN IMMEDIATE`; a successful booking consumes its hold, and a race conflict returns 409 with up to five nearest `availableSlots`. |
 | `POST /api/master/bookings` | Master | Create a booking for `clientPersonId`; the authenticated master's own profile supplies `masterId`. Overlap remains forbidden. |
-| `GET /api/bookings` | Authenticated | List the caller's own bookings. |
-| `GET /api/bookings/{id}` | Authenticated | Return details only when the booking belongs to the caller. |
+| `GET /api/bookings` | Client | List the caller's own bookings. |
+| `GET /api/bookings/{id}` | Client | Return details only when the booking belongs to the caller. |
 | `POST /api/bookings/{id}/reschedule` | Client | Move the caller's pending/confirmed booking to UTC `startsAt`; retains its original service versions and checks availability. Cancelled or completed bookings cannot be reopened through this route. |
-| `POST /api/bookings/{id}/cancel` | Authenticated | Cancel the caller's pending or confirmed booking. |
+| `POST /api/bookings/{id}/cancel` | Client | Cancel the caller's pending or confirmed booking. |
 | `GET /api/admin/bookings` | Admin | View all bookings with limited client-independent booking data. |
 | `POST /api/admin/bookings` | Admin | Create a booking for `clientPersonId`. Body includes `masterId`, UTC `startsAt`, `serviceIds`, optional `clientNote`, and optional boolean `intentionalOverlap`. Only this admin route honors the overlap flag. |
 | `GET /api/admin/services` | Admin | List current service versions, including archived services. |
@@ -74,4 +74,4 @@ Password recovery remains unavailable until an e-mail delivery provider is confi
 
 ## Constraints
 
-Authentication tokens and slot holds are kept in process memory; logout revocation and holds are lost at server restart, and holds do not coordinate across multiple server processes. This honors `docs/db-schema.md`, which defines no session or hold table. Add persistent storage only as a separately approved schema change. Expired in-memory holds are purged every 30 seconds and before availability checks. UTC timestamps use ISO 8601 with seconds and `Z`; date-only schedule requests are interpreted using `salon_settings.timezone`. Prices are integer minor units. Responses use explicit projections and do not expose password hashes or unrelated contact data.
+Slot holds are kept in process memory and do not coordinate across multiple server processes; sessions and logout revocation persist in the database. Expired holds are purged every 30 seconds and before availability checks. Login is limited to five attempts per IP per 15 minutes; registration to five attempts per IP per hour. UTC timestamps use ISO 8601 with seconds and `Z`; date-only schedule requests are interpreted using `salon_settings.timezone`. Prices are integer minor units. Responses use explicit projections and do not expose password hashes or unrelated contact data.
