@@ -19,7 +19,21 @@ The built-in `node:sqlite` API is still marked experimental by Node.js. The modu
 
 Run `npm run db:migrate`, configure `AUTH_SECRET` (at least 32 characters in production), then `npm start`. The API listens on `PORT` (3000 by default). All request and response bodies use JSON. Protected routes accept `Authorization: Bearer <token>`.
 
+The product passport includes e-mail password recovery. It is not implemented yet because no mail delivery provider is configured; reset-token storage alone cannot securely deliver a recovery link.
+
 ## Endpoints
+
+| `GET /api/me` | Authenticated | Return own profile and roles. |
+| `PATCH /api/me` | Authenticated | Update own name, phone, and e-mail. |
+| `GET /api/notifications` | Authenticated | List the signed-in account’s internal notifications. |
+| `POST /api/notifications/{id}/read` | Authenticated | Mark an owned notification as read. |
+| `GET /api/master/bookings` | Master | List only bookings assigned to the signed-in master. |
+| `GET /api/master/bookings/{id}` | Master | View an assigned booking and its client contact details. |
+| `PATCH /api/admin/bookings/{id}` | Admin | Edit master, client, start, services, note, or intentional-overlap flag; schedule checks apply unless overlap is explicitly allowed. |
+| `GET /api/admin/schedule?masterId=…&date=YYYY-MM-DD` | Admin | View weekly hours or a day’s intervals, blocks, and active bookings. |
+| `PUT /api/admin/schedule/overrides` | Admin | Replace local work windows for one date; an empty list closes that date, if no active booking is excluded. |
+| `POST /api/admin/schedule/blocks` | Admin | Add a UTC block if it does not conflict with an active booking. |
+| `DELETE /api/admin/schedule/blocks/{id}` | Admin | Remove a schedule block. |
 
 | Method and path | Access | Purpose |
 |---|---|---|
@@ -55,6 +69,8 @@ Migration `003_intentional_booking_overlap.sql` adds the default-false `bookings
 `saveBooking` starts `BEGIN IMMEDIATE` before reading availability. SQLite obtains the reserved write lock at transaction start, so competing writers serialize before either can rely on a stale availability read. After rollback of a trigger conflict, the API recalculates the nearest free starts and returns 409 without exposing the database marker. The ordinary client booking route ignores `intentionalOverlap` even if supplied; `/api/admin/bookings` is protected by the administrator role check.
 
 Client, master, administrator, reschedule, and development seed flows all persist through `writeBooking` in `src/db/booking-write.js`; it is the only application function containing an `INSERT INTO bookings`. The API's `saveBooking` applies role-specific policy and transaction checks before delegating the actual booking and service rows to that writer.
+
+Password recovery remains unavailable until an e-mail delivery provider is configured. The schema contains reset-token storage, but returning a raw reset token from a public API would expose account recovery, so no insecure token-return endpoint is provided.
 
 ## Constraints
 
