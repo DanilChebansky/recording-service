@@ -8,6 +8,7 @@ import { hashPassword, verifyPassword } from './security/password.js';
 
 const db = openDatabase();
 const holds = new Map();
+const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString('base64url'));
 const port = Number(process.env.PORT ?? 3000);
 const tokenTtlMinutes = Number(process.env.AUTH_TOKEN_TTL_MINUTES ?? 480);
 if (!Number.isSafeInteger(tokenTtlMinutes) || tokenTtlMinutes < 5 || tokenTtlMinutes > 10_080) throw new Error('AUTH_TOKEN_TTL_MINUTES must be an integer from 5 to 10080.');
@@ -63,7 +64,56 @@ function readToken(req) {
   if(!user||!user.is_active)throw new HttpError(401,'Токен недействителен или срок его действия истёк.');
   return {...user,roles:db.prepare('SELECT role FROM user_roles WHERE user_id=?').all(user.id).map(x=>x.role)};
 }
-function bodyOf(req) { return new Promise((resolve,reject)=>{let s='';req.on('data',c=>{s+=c;if(s.length>1_000_000)reject(new HttpError(400,'Слишком большой запрос.'))});req.on('end',()=>{try{const value=s?JSON.parse(s):{};if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('body must be an object');resolve(value)}catch{reject(new HttpError(400,'Ожидается JSON-объект с полями запроса.'))}});req.on('error',()=>reject(new HttpError(400,'Не удалось прочитать тело запроса.')))}); }
+const MAX_BODY_BYTES = 1_000_000;
+function bodyOf(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    const contentLength = Number(req.headers['content-length']);
+    let bytes = 0;
+    let settled = false;
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      chunks.length = 0;
+      reject(error);
+    };
+
+    req.on('error', () => fail(new HttpError(400, 'Не удалось прочитать тело запроса.')));
+    req.on('aborted', () => fail(new HttpError(400, 'Запрос был прерван.')));
+
+    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+      fail(new HttpError(413, 'Слишком большой запрос.'));
+      req.resume();
+      return;
+    }
+
+    req.on('data', (chunk) => {
+      if (settled) return;
+      bytes += chunk.length;
+      if (bytes > MAX_BODY_BYTES) {
+        fail(new HttpError(413, 'Слишком большой запрос.'));
+        req.resume();
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    req.on('end', () => {
+      if (settled) return;
+      settled = true;
+      try {
+        const text = Buffer.concat(chunks).toString('utf8');
+        const value = text ? JSON.parse(text) : {};
+        if (!value || typeof value !== 'object' || Array.isArray(value)) {
+          throw new Error('body must be an object');
+        }
+        resolve(value);
+      } catch {
+        reject(new HttpError(400, 'Ожидается JSON-объект с полями запроса.'));
+      }
+    });
+  });
+}
 const settings=()=>db.prepare('SELECT timezone,slot_step_minutes FROM salon_settings WHERE id=1').get() ?? {timezone:'Asia/Yekaterinburg',slot_step_minutes:15};
 function serviceRows(ids) { if(!Array.isArray(ids)||!ids.length||ids.length>20||ids.some(x=>!int(x))||new Set(ids).size!==ids.length)throw new HttpError(400,'Укажите от 1 до 20 неповторяющихся serviceIds.'); const q=ids.map(()=>'?').join(','); const rows=db.prepare(`SELECT s.id service_id,sv.id version_id,sv.duration_minutes,sv.price_minor FROM services s JOIN service_versions sv ON sv.service_id=s.id AND sv.version_no=(SELECT max(x.version_no) FROM service_versions x WHERE x.service_id=s.id) WHERE s.is_active=1 AND s.id IN (${q})`).all(...ids); if(rows.length!==ids.length)throw new HttpError(400,'Одна или несколько услуг недоступны.'); return rows; }
 function masterOk(masterId, rows) { const m=db.prepare('SELECT id FROM masters WHERE id=? AND is_active=1 AND is_bookable=1').get(masterId); if(!m)throw new HttpError(400,'Мастер недоступен для записи.'); const ids=db.prepare('SELECT service_id FROM master_services WHERE master_id=?').all(masterId).map(x=>x.service_id); if(rows.some(r=>!ids.includes(r.service_id)))throw new HttpError(400,'Мастер не оказывает выбранные услуги.'); }
@@ -110,7 +160,7 @@ async function route(req,res){const url=new URL(req.url,'http://localhost'),path
  if(method==='POST'&&path==='/api/auth/login'){
   limitRequests(req,'login',5,15*60_000);
   requireValue(typeof b.email==='string'&&b.email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)&&typeof b.password==='string'&&b.password.length>=12&&b.password.length<=200,'Укажите корректный e-mail и пароль длиной от 12 до 200 символов.');
-  const account=db.prepare('SELECT id,person_id,email,password_hash,is_active FROM users WHERE email=? COLLATE NOCASE').get(b.email.trim());if(!account||!account.is_active||!verifyPassword(b.password,account.password_hash))throw new HttpError(401,'Неверный e-mail или пароль.');const person=db.prepare('SELECT first_name,last_name FROM people WHERE id=?').get(account.person_id),roles=db.prepare('SELECT role FROM user_roles WHERE user_id=?').all(account.id).map(x=>x.role),session=issueToken(account.id);return json(res,200,{...session,user:{id:account.id,email:account.email,firstName:person.first_name,lastName:person.last_name,roles}})
+  const account=db.prepare('SELECT id,person_id,email,password_hash,is_active FROM users WHERE email=? COLLATE NOCASE').get(b.email.trim());const passwordMatches=verifyPassword(b.password,account?.password_hash??DUMMY_PASSWORD_HASH);if(!account||!account.is_active||!passwordMatches)throw new HttpError(401,'Неверный e-mail или пароль.');const person=db.prepare('SELECT first_name,last_name FROM people WHERE id=?').get(account.person_id),roles=db.prepare('SELECT role FROM user_roles WHERE user_id=?').all(account.id).map(x=>x.role),session=issueToken(account.id);return json(res,200,{...session,user:{id:account.id,email:account.email,firstName:person.first_name,lastName:person.last_name,roles}})
  }
  if(method==='POST'&&path==='/api/auth/logout'){const bearer=(req.headers.authorization??'').match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];db.prepare('UPDATE auth_sessions SET revoked_at=? WHERE token_hash=? AND user_id=? AND revoked_at IS NULL').run(now(),tokenHash(bearer),user.id);for(const [key,h] of holds)if(h.userId===user.id)holds.delete(key);return json(res,200,{ok:true})}
  if(method==='GET'&&path==='/api/me'){const p=db.prepare('SELECT first_name firstName,last_name lastName,phone FROM people WHERE id=?').get(user.person_id),u=db.prepare('SELECT email FROM users WHERE id=?').get(user.id);return json(res,200,{user:{id:user.id,email:u.email,...p,roles:user.roles}})}if(method==='PATCH'&&path==='/api/me'){requireValue((b.firstName===undefined||shortText(b.firstName,100))&&(b.lastName===undefined||shortText(b.lastName,100))&&(b.phone===undefined||b.phone===null||typeof b.phone==='string'&&b.phone.length<=32)&&(b.email===undefined||typeof b.email==='string'&&b.email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)),'Проверьте имя, фамилию, телефон и e-mail.');const stamp=now();db.exec('BEGIN IMMEDIATE');try{db.prepare('UPDATE people SET first_name=COALESCE(?,first_name),last_name=COALESCE(?,last_name),phone=CASE WHEN ? THEN ? ELSE phone END,updated_at=? WHERE id=?').run(b.firstName?.trim()??null,b.lastName?.trim()??null,b.phone!==undefined?1:0,b.phone?.trim()||null,stamp,user.person_id);if(b.email!==undefined)db.prepare('UPDATE users SET email=?,updated_at=? WHERE id=?').run(b.email.trim().toLowerCase(),stamp,user.id);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}const p=db.prepare('SELECT first_name firstName,last_name lastName,phone FROM people WHERE id=?').get(user.person_id),u=db.prepare('SELECT email FROM users WHERE id=?').get(user.id);return json(res,200,{user:{id:user.id,email:u.email,...p,roles:user.roles}})}if(method==='GET'&&path==='/api/notifications'){return json(res,200,{notifications:db.prepare('SELECT id,booking_id bookingId,type,title,message,created_at createdAt,read_at readAt FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(user.id)})}let noteMatch=path.match(/^\/api\/notifications\/(\d+)\/read$/);if(method==='POST'&&noteMatch){const id=Number(noteMatch[1]),r=db.prepare('UPDATE notifications SET read_at=? WHERE id=? AND user_id=? AND read_at IS NULL').run(now(),id,user.id);if(!r.changes&&!db.prepare('SELECT 1 FROM notifications WHERE id=? AND user_id=?').get(id,user.id))throw new HttpError(404,'Уведомление не найдено.');return json(res,200,{ok:true})}if(method==='GET'&&path==='/api/services'){const rows=db.prepare(`SELECT s.id,s.category,sv.name,sv.description,sv.duration_minutes durationMinutes,sv.price_minor priceMinor FROM services s JOIN service_versions sv ON sv.service_id=s.id AND sv.version_no=(SELECT max(x.version_no) FROM service_versions x WHERE x.service_id=s.id) WHERE s.is_active=1 ORDER BY s.category,sv.name`).all();return json(res,200,{services:rows})}
@@ -136,5 +186,6 @@ async function route(req,res){const url=new URL(req.url,'http://localhost'),path
 }
 const webRoot=join(import.meta.dirname,'../public');
 const server=createServer(async(req,res)=>{try{if(!new URL(req.url,'http://localhost').pathname.startsWith('/api/')){const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);const relative=pathname==='/'?'index.html':normalize(pathname).replace(/^[/\\]+/,'');if(relative.includes('..'))throw new HttpError(404,'Страница не найдена.');let data;try{data=readFileSync(join(webRoot,relative))}catch{throw new HttpError(404,'Страница не найдена.')}const type=extname(relative)==='.html'?'text/html; charset=utf-8':extname(relative)==='.js'?'text/javascript; charset=utf-8':extname(relative)==='.css'?'text/css; charset=utf-8':'application/octet-stream';res.writeHead(200,{'content-type':type,'cache-control':'no-store'});res.end(data);return}await route(req,res)}catch(e){const mapped=safeError(e);json(res,mapped.status,{error:mapped.message,...mapped.data});if(mapped.status===500)console.error(e)}});
+server.requestTimeout = 30_000;
 server.listen(port,()=>console.log(`Booking API listening on http://localhost:${port}`));
 setInterval(cleanHolds,30000).unref();
