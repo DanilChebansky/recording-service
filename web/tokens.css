@@ -1,0 +1,52 @@
+:root {
+  /* Цвета */
+  --color-heading: #173d35;
+  --color-button: #1f5147;
+  --color-button-hover: #28675a;
+  --color-button-pressed: #317b6a;
+  --color-selection: #dcece4;
+  --color-button-soft: #eff6f1;
+  --color-accent-calm: #718b78;
+  --color-accent-soft: #e8eee6;
+  --color-card: #faf9f5;
+  --color-background: #f6f7f2;
+  --color-background-muted: #f2f0e9;
+  --color-text: #24332e;
+  --color-text-secondary: #58655f;
+  --color-text-muted: #7e8982;
+  --color-border: #dfe5dd;
+  --color-accent-warm: #9b4e37;
+  --color-accent-warm-soft: #f5e4dc;
+  --color-success: #27694f;
+  --color-success-background: #e5f2e9;
+  --color-warning: #805719;
+  --color-warning-background: #fbf0d7;
+  --color-error: #a23f3f;
+  --color-error-background: #f9e7e5;
+  --color-info: #365f7a;
+  --color-info-background: #e8f1f7;
+  --color-white: #ffffff;
+
+  /* Шрифт */
+  --font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-size-caption: 11px;
+  --font-size-secondary: 13px;
+  --font-size-body: 15px;
+  --font-size-heading-3: 18px;
+  --font-size-price: 20px;
+  --font-size-heading-2: 24px;
+  --font-size-heading-1: 32px;
+
+  /* Отступы: базовый шаг 4 px */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+
+  /* Скругления */
+  --radius-field: 8px;
+  --radius-card: 12px;
+  --radius-panel: 18px;
+}
