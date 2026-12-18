@@ -102,7 +102,8 @@
   .client-header-right,
   .client-header-actions,
   .client-header-profile { gap: var(--spacing-2); }
-  .client-header-copy span { display: none; }
+  .client-header-inner { flex-wrap: wrap; padding-block: var(--spacing-2); }
+  .client-header-right, .client-header-profile { min-width: 0; flex-wrap: wrap; overflow-wrap: anywhere; }
   .client-header-button,
   .client-header-logout { min-height: 36px; padding-inline: var(--spacing-2); }
 }

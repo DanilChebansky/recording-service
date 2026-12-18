@@ -5,6 +5,9 @@
 .account-heading p { color: var(--color-text-secondary); font-size: var(--font-size-body); }
 .account-panel, .detail-card { padding: var(--spacing-6); border: 1px solid var(--color-border); border-radius: var(--radius-panel); background: var(--color-white); box-shadow: var(--shadow-subtle); }
 .account-panel h2, .detail-card h2 { margin: 0 0 var(--spacing-4); color: var(--color-heading); font-size: var(--font-size-heading-2); }
+.account-panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--spacing-3); margin-bottom: var(--spacing-4); }
+.account-panel-heading h2 { margin: 0; }
+.account-panel-heading .btn { width: auto; min-height: 44px; margin: 0; }
 .account-status, .timezone-note { color: var(--color-text-secondary); font-size: var(--font-size-secondary); }
 .account-status.error, .cancel-error { color: var(--color-error); }
 .account-tabs { display: flex; gap: var(--spacing-2); border-bottom: 1px solid var(--color-border); margin-bottom: var(--spacing-4); }
@@ -48,6 +51,10 @@
 .detail-card h3 { color: var(--color-heading); }
 .detail-notice { padding: var(--spacing-3); background: var(--color-button-soft); color: var(--color-button); border-radius: var(--radius-field); }
 @media (max-width: 600px) {
+  .booking-card, .detail-card { min-width: 0; overflow-wrap: anywhere; }
+  .client-actions .btn { flex: 1 1 auto; }
+  .cancel-dialog { max-height: calc(100dvh - var(--spacing-4)); overflow-y: auto; }
+  .cancel-dialog .client-actions { position: sticky; bottom: 0; padding-block: var(--spacing-2); background: var(--color-white); }
   .account-main { padding: var(--spacing-6) 0; }
   .account-panel, .detail-card { padding: var(--spacing-4); }
   .booking-card-head { flex-direction: column; }

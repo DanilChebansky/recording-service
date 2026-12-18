@@ -67,6 +67,7 @@ function card(booking, nearest) {
 function render() {
   const active = bookings.filter(isUpcoming).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   const history = bookings.filter((item) => !isUpcoming(item)).sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
+  $('#new-booking').hidden = active.length === 0;
   $('#active-list').replaceChildren(...active.map((item, index) => card(item, index === 0)));
   $('#history-list').replaceChildren(...history.map((item) => card(item, false)));
   $('#active-empty').hidden = active.length > 0;
@@ -76,6 +77,7 @@ function render() {
 }
 
 async function load() {
+  $('#new-booking').hidden = true;
   $('#retry-bookings').hidden = true;
   $('#account-login').hidden = true;
   $('#account-content').hidden = true;

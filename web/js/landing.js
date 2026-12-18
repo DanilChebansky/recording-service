@@ -4,6 +4,14 @@ const serviceList = document.querySelector('#service-list');
 const serviceMessage = document.querySelector('#service-message');
 const masterList = document.querySelector('#master-list');
 const authLink = document.querySelector('#auth-link');
+const mobileAuthLink = document.querySelector('#mobile-auth-link');
+const mobileMenu = document.querySelector('.mobile-menu');
+const desktopMenu = window.matchMedia('(min-width: 761px)');
+function syncMenuLayout() {
+  mobileMenu.open = desktopMenu.matches;
+}
+desktopMenu.addEventListener('change', syncMenuLayout);
+syncMenuLayout();
 const authMessage = document.querySelector('#auth-check-message');
 
 const icons = { manicure: '✳', brows: '⌁', other: '◇' };
@@ -106,12 +114,16 @@ async function updateAuthLink() {
   if (!getBearerToken()) {
     authLink.href = 'login.html';
     authLink.textContent = 'Войти';
+    mobileAuthLink.href = authLink.href;
+    mobileAuthLink.textContent = authLink.textContent;
     authMessage.hidden = true;
     return;
   }
 
   authLink.href = 'client-account.html';
   authLink.textContent = 'Личный кабинет';
+  mobileAuthLink.href = authLink.href;
+  mobileAuthLink.textContent = authLink.textContent;
   authMessage.hidden = true;
   try {
     await apiRequest('/me');
@@ -120,6 +132,8 @@ async function updateAuthLink() {
       clearBearerToken();
       authLink.href = 'login.html';
       authLink.textContent = 'Войти';
+      mobileAuthLink.href = authLink.href;
+      mobileAuthLink.textContent = authLink.textContent;
       return;
     }
     authMessage.textContent = error.message;
@@ -130,6 +144,9 @@ async function updateAuthLink() {
 loadServices();
 loadMasters();
 updateAuthLink();
+document.querySelectorAll('.mobile-menu .nav a').forEach((link) => link.addEventListener('click', () => {
+  if (!desktopMenu.matches) mobileMenu.open = false;
+}));
 window.addEventListener('client-auth-changed', (event) => { if (!event.detail?.authenticated) updateAuthLink(); });
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) updateAuthLink();

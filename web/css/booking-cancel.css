@@ -13,10 +13,12 @@
 .cancel-note { padding: var(--spacing-3); border-radius: var(--radius-field); color: var(--color-warning); background: var(--color-warning-background); }
 .cancel-note p { margin: 0; color: inherit; }
 .cancel-success { margin-top: var(--spacing-4); text-align: center; border-color: var(--color-success); }
+.cancel-success .btn { min-height: 48px; max-width: 100%; }
 .cancel-footer { display: flex; justify-content: space-between; gap: var(--spacing-3); margin-top: var(--spacing-4); padding-top: var(--spacing-3); border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: var(--font-size-caption); }
 .cancel-footer a { color: var(--color-button); }
 @media (max-width: 600px) {
   .cancel-page, .cancel-panel { padding: var(--spacing-4) 0; }
   .cancel-panel { padding: var(--spacing-4); }
+  .cancel-panel .client-actions { position: sticky; bottom: 0; z-index: 3; background: var(--color-white); padding-bottom: var(--spacing-2); }
   .cancel-panel .client-actions .btn { width: 100%; }
 }
