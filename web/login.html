@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход клиента — Ноготочки</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <script type="module" src="js/login.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="back" href="landing-nogotochki.html">← На главную</a>
+      <a class="brand" href="landing-nogotochki.html" aria-label="Ноготочки — на главную"><span class="brand-mark" aria-hidden="true">н.</span><span>Ноготочки</span></a>
+      <div class="step"><b>Клиент</b> · вход</div>
+    </div>
+  </header>
+  <main class="wrap auth-main">
+    <section class="auth-card" aria-labelledby="page-title">
+      <header class="intro">
+        <div class="eyebrow">Аккаунт клиента</div>
+        <h1 id="page-title">Войти</h1>
+        <p>Войдите по e-mail, чтобы продолжить запись или управлять своими визитами.</p>
+      </header>
+      <form class="form" id="login-form" novalidate>
+        <label class="field-wrap" for="email">
+          <span class="field-label">E-mail</span>
+          <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required aria-describedby="email-error">
+          <span class="error-text" id="email-error" aria-live="polite"></span>
+        </label>
+        <label class="field-wrap" for="password">
+          <span class="field-label">Пароль</span>
+          <span class="field-shell">
+            <input class="field password" id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error">
+            <button class="toggle-visibility" type="button" data-toggle-password="password" aria-label="Показать пароль" aria-pressed="false">Показать</button>
+          </span>
+          <span class="error-text" id="password-error" aria-live="polite"></span>
+        </label>
+        <div class="forgot-row"><a class="text-link" href="password-recovery.html">Забыли пароль?</a></div>
+        <button class="btn btn-primary" id="submit" type="submit">Войти</button>
+      </form>
+      <div class="form-status" id="form-status" role="alert" aria-live="assertive" hidden></div>
+      <div class="below">Нет аккаунта? <a class="text-link" href="registration.html">Создать аккаунт</a></div>
+    </section>
+  </main>
+</body>
+</html>

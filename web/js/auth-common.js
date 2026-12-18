@@ -1,0 +1,57 @@
+export function bindPasswordToggles() {
+  document.querySelectorAll('[data-toggle-password]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.togglePassword);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.textContent = show ? 'Скрыть' : 'Показать';
+      button.setAttribute('aria-label', `${show ? 'Скрыть' : 'Показать'} пароль`);
+      button.setAttribute('aria-pressed', String(show));
+    });
+  });
+}
+
+export function setFieldError(input, message) {
+  const error = document.getElementById(input.dataset.errorTarget || `${input.id}-error`);
+  input.classList.toggle('invalid', Boolean(message));
+  input.setAttribute('aria-invalid', String(Boolean(message)));
+  if (error) error.textContent = message || '';
+}
+
+export function clearFieldErrors(fields) {
+  for (const input of Object.values(fields)) setFieldError(input, '');
+}
+
+export function showApiError(error, fields, statusNode) {
+  clearFieldErrors(fields);
+  const data = error?.data || {};
+  const fieldErrors = data.fieldErrors || data.errors || data.fields || {};
+  if (Array.isArray(fieldErrors)) {
+    for (const item of fieldErrors) {
+      const input = fields[item?.field];
+      if (input && item.message) setFieldError(input, item.message);
+    }
+  } else {
+    for (const [name, message] of Object.entries(fieldErrors)) {
+      const input = fields[name];
+      if (input && typeof message === 'string') setFieldError(input, message);
+    }
+  }
+  if (typeof data.field === 'string' && fields[data.field] && typeof data.fieldMessage === 'string') {
+    setFieldError(fields[data.field], data.fieldMessage);
+  }
+  statusNode.textContent = error.message || 'Не удалось выполнить запрос. Попробуйте ещё раз.';
+  statusNode.hidden = false;
+  const firstInvalid = Object.values(fields).find((input) => input.getAttribute('aria-invalid') === 'true');
+  if (firstInvalid) firstInvalid.focus();
+}
+
+export function showLocalError(statusNode, message) {
+  statusNode.textContent = message;
+  statusNode.hidden = false;
+}
+
+export function setBusy(button, busy, label) {
+  button.disabled = busy;
+  button.textContent = busy ? 'Отправляем…' : label;
+}

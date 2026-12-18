@@ -1,0 +1,18 @@
+.account-main { padding: var(--spacing-8) 0; }
+.account-heading { margin-bottom: var(--spacing-6); }
+.account-heading h1 { margin: var(--spacing-2) 0; color: var(--color-heading); font-size: var(--font-size-heading-1); line-height: var(--line-height-heading-1); }
+.account-heading p { color: var(--color-text-secondary); font-size: var(--font-size-body); }
+.account-panel { max-width: 760px; padding: var(--spacing-6); border: 1px solid var(--color-border); border-radius: var(--radius-panel); background: var(--color-white); box-shadow: var(--shadow-subtle); }
+.account-panel h2 { margin: 0 0 var(--spacing-4); color: var(--color-heading); font-size: var(--font-size-heading-2); }
+.account-status { color: var(--color-text-secondary); font-size: var(--font-size-secondary); }
+.account-status.error { color: var(--color-error); }
+.booking-list { display: grid; gap: var(--spacing-3); }
+.booking-card { padding: var(--spacing-4); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+.booking-card h3 { margin: 0 0 var(--spacing-2); color: var(--color-heading); font-size: var(--font-size-secondary); }
+.booking-card p { margin: var(--spacing-1) 0; color: var(--color-text-secondary); font-size: var(--font-size-caption); }
+.account-cta { width: auto; margin-top: var(--spacing-4); padding-inline: var(--spacing-6); text-decoration: none; }
+@media (max-width: 600px) {
+  .account-main { padding: var(--spacing-6) 0; }
+  .account-panel { padding: var(--spacing-4); }
+  .account-cta { width: 100%; }
+}

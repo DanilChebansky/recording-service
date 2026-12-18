@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лендинг — Ноготочки</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <script type="module" src="js/landing.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap header-in">
+      <a class="brand" href="#top" aria-label="Ноготочки — наверх">
+        <span class="brand-mark">н.</span>
+        <span class="brand-text">Ноготочки<span class="brand-caption">салон маникюра и бровей</span></span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#services">Услуги</a>
+        <a href="#masters">Мастера</a>
+        <a href="#how">Как записаться</a>
+        <a href="#contacts">Контакты</a>
+        <a href="login.html" id="auth-link">Войти</a>
+        <span class="auth-check-message" id="auth-check-message" role="status" aria-live="polite" hidden></span>
+      </nav>
+      <a class="btn btn-primary header-cta" href="services.html">Записаться</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Маникюр · брови · время для себя</div>
+          <h1>Время для себя — выберите удобное</h1>
+          <p class="hero-copy">Маникюр и оформление бровей в салоне «Ноготочки». Выберите услугу, мастера и свободное время онлайн.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="services.html">Выбрать услугу <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="#masters">Посмотреть мастеров</a>
+          </div>
+          <div class="hero-note"><b aria-hidden="true">◷</b><span>Свободные слоты видны сразу — не нужно ждать ответа</span></div>
+        </div>
+        <div class="hero-visual" role="img" aria-label="Иллюстрация вместо фотографии салона: снимок пока не предоставлен">
+          <div class="visual-shape"></div>
+          <div class="visual-orbit"></div>
+          <div class="visual-panel">
+            <div class="visual-kicker">Ноготочки · пространство заботы</div>
+            <div class="visual-title">Тёплый свет.<br>Внимание к деталям.</div>
+            <div class="visual-caption">Здесь разместим настоящую фотографию салона или работы мастера.</div>
+          </div>
+          <div class="photo-note">место для фотографии<br>салона</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Подберите услугу</div>
+          <h2>Выберите свою услугу</h2>
+          <p class="section-intro">Коротко о главном: что входит, сколько займёт времени и сколько стоит.</p>
+        </div>
+        <div class="service-grid" id="service-list" aria-live="polite" aria-busy="true">
+          <article class="service-card skeleton-card" aria-hidden="true"><span></span><span></span><span></span><span></span></article>
+          <article class="service-card skeleton-card" aria-hidden="true"><span></span><span></span><span></span><span></span></article>
+          <article class="service-card skeleton-card" aria-hidden="true"><span></span><span></span><span></span><span></span></article>
+          <article class="service-card skeleton-card" aria-hidden="true"><span></span><span></span><span></span><span></span></article>
+        </div>
+        <p class="demo-note" id="service-message" role="status"></p>
+      </div>
+    </section>
+
+    <section class="section" id="masters">
+      <div class="wrap masters">
+        <div class="masters-copy">
+          <div class="section-head">
+            <div class="section-kicker">Знакомство</div>
+            <h2>Наши мастера</h2>
+            <p class="section-intro">Выберите специалиста, которому доверите заботу о себе.</p>
+          </div>
+          <a class="btn btn-quiet" href="#how">Как записаться <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="masters-list" id="master-list" aria-live="polite" aria-busy="true">
+          <article class="master-card skeleton-master" aria-hidden="true"><span></span><span></span></article>
+          <article class="master-card skeleton-master" aria-hidden="true"><span></span><span></span></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Всего четыре шага</div>
+          <h2>Как проходит запись</h2>
+          <p class="section-intro">Вы увидите свободные варианты до обращения к администратору.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-number">01</div><h3>Выберите услугу</h3><p>Посмотрите описание, длительность и стоимость.</p></article>
+          <article class="step"><div class="step-number">02</div><h3>Выберите мастера</h3><p>Или сначала посмотрите, кто принимает.</p></article>
+          <article class="step"><div class="step-number">03</div><h3>Найдите время</h3><p>Выберите удобные дату и свободный слот.</p></article>
+          <article class="step"><div class="step-number">04</div><h3>Подтвердите запись</h3><p>После входа запись появится в личном кабинете.</p></article>
+        </div>
+        <div class="availability-note"><b aria-hidden="true">◷</b><span>Свободное время видно сразу — можно выбрать слот без ожидания ответа в переписке.</span></div>
+      </div>
+    </section>
+
+    <section class="section benefits">
+      <div class="wrap">
+        <div class="section-kicker">Просто и удобно</div>
+        <h2>Записывайтесь тогда, когда удобно вам</h2>
+        <p class="section-intro">Всё важное для визита — в одном месте.</p>
+        <div class="benefit-grid">
+          <article class="benefit"><div class="benefit-icon" aria-hidden="true">◷</div><h3>Свободные слоты видны сразу</h3><p>Сравните доступные дату и время и выберите подходящие.</p></article>
+          <article class="benefit"><div class="benefit-icon" aria-hidden="true">▣</div><h3>Запись всегда под рукой</h3><p>Посмотрите или отмените свою запись в личном кабинете.</p></article>
+          <article class="benefit"><div class="benefit-icon" aria-hidden="true">₽</div><h3>Оплата — в салоне</h3><p>Оплатите услугу после визита непосредственно в салоне.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="faq">
+      <div class="wrap faq-layout">
+        <div class="section-head">
+          <div class="section-kicker">Отвечаем коротко</div>
+          <h2>Частые вопросы</h2>
+          <p class="section-intro">Если нужного ответа нет — уточните детали у салона.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq"><summary>Как записаться?</summary><p>Выберите услугу, мастера и свободные дату и время, затем подтвердите запись. Кнопки на странице помогут перейти к выбору.</p></details>
+          <details class="faq"><summary>Нужно ли регистрироваться?</summary><p>Для подтверждения записи нужно войти или зарегистрироваться по e-mail.</p></details>
+          <details class="faq"><summary>Как посмотреть или отменить запись?</summary><p>Войдите в личный кабинет: там отображаются ваши записи, и оттуда можно отменить свою запись.</p></details>
+          <details class="faq"><summary>Когда оплачивать услугу?</summary><p>Оплата происходит в салоне после оказания услуги. Онлайн-оплаты нет.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final" id="booking">
+      <div class="wrap final-inner">
+        <div><div class="section-kicker">Ваше время начинается здесь</div><h2>Выберите время для себя</h2><p class="final-copy">Посмотрите услуги и начните с удобного слота.</p></div>
+        <a class="btn btn-primary" href="services.html">Записаться онлайн <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <footer class="contact" id="contacts">
+      <div class="wrap">
+        <div class="contact-grid">
+          <div><div class="contact-title">Ноготочки</div><p class="contact-sub">Салон маникюра и оформления бровей</p></div>
+          <div class="contact-items">
+            <div class="contact-item"><b>Адрес</b><span class="placeholder">Добавить адрес салона</span></div>
+            <div class="contact-item"><b>Телефон</b><span class="placeholder">Добавить номер телефона</span></div>
+            <div class="contact-item"><b>Часы работы</b><span class="placeholder">Указать график</span></div>
+          </div>
+        </div>
+        <div class="copyright"><span>Ноготочки · забота в деталях</span><a href="#top">Наверх ↑</a></div>
+      </div>
+    </footer>
+  </main>
+  <div class="mobile-cta"><a class="btn btn-primary" href="services.html">Выбрать услугу <span aria-hidden="true">→</span></a></div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Личный кабинет — Ноготочки</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/client-header.css">
+  <link rel="stylesheet" href="css/client-account.css">
+  <script type="module" src="js/client-account.js"></script>
+  <script type="module" src="js/client-header.js"></script>
+</head>
+<body>
+  <div id="client-header-root"></div>
+  <main class="wrap account-main">
+    <header class="account-heading"><div class="eyebrow">Аккаунт клиента</div><h1>Личный кабинет</h1><p>Ваши записи в салон «Ноготочки».</p></header>
+    <section class="account-panel" aria-labelledby="bookings-title">
+      <h2 id="bookings-title">Мои записи</h2>
+      <div id="account-status" class="account-status" role="status" aria-live="polite">Загружаем записи…</div>
+      <div id="bookings" class="booking-list" aria-live="polite" aria-busy="true"></div>
+      <a class="btn btn-primary account-cta" href="services.html">Выбрать услугу</a>
+    </section>
+  </main>
+</body>
+</html>
