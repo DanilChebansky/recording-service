@@ -1,5 +1,6 @@
 const API_BASE = '/api';
 const TOKEN_KEY = 'bookingToken';
+const LOGOUT_KEY = 'nogotochki.auth.signed-out';
 let memoryToken = null;
 
 export function getBearerToken() {
@@ -20,14 +21,37 @@ export function setBearerToken(token) {
   }
 }
 
-export function clearBearerToken() {
+export function clearBearerToken({ broadcast = true } = {}) {
+  const hadToken = Boolean(getBearerToken());
   memoryToken = null;
   try {
     sessionStorage.removeItem(TOKEN_KEY);
   } catch {
     // Nothing else to clear when browser storage is unavailable.
   }
+  if (!hadToken) return;
+  try {
+    sessionStorage.removeItem('nogotochki.booking.result');
+    sessionStorage.removeItem('nogotochki.booking.hold');
+  } catch { /* Storage may be unavailable. */ }
+  document.querySelectorAll('[data-auth-content]').forEach((node) => { node.hidden = true; });
+  window.dispatchEvent(new CustomEvent('client-auth-changed', { detail: { authenticated: false } }));
+  if (broadcast) {
+    try { localStorage.setItem(LOGOUT_KEY, `${Date.now()}-${Math.random()}`); } catch { /* Storage may be unavailable. */ }
+  }
 }
+
+window.addEventListener('storage', (event) => {
+  if (event.key === LOGOUT_KEY && event.newValue) clearBearerToken({ broadcast: false });
+});
+
+// Prevent private content from reappearing from the back/forward cache.
+window.addEventListener('pagehide', () => {
+  document.querySelectorAll('[data-auth-content]').forEach((node) => { node.hidden = true; });
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && document.querySelector('[data-auth-content]')) window.location.reload();
+});
 
 export class ApiError extends Error {
   constructor(message, { status, data } = {}) {
@@ -38,7 +62,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest(path, { method = 'GET', body, token, auth = true } = {}) {
+export async function apiRequest(path, { method = 'GET', body, token, auth = true, keepalive = false } = {}) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const bearer = token || (auth ? getBearerToken() : null);
@@ -49,6 +73,7 @@ export async function apiRequest(path, { method = 'GET', body, token, auth = tru
     response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
+      keepalive,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -63,13 +88,39 @@ export async function apiRequest(path, { method = 'GET', body, token, auth = tru
   }
 
   if (!response.ok) {
-    throw new ApiError(data.error || `Ошибка сервера (${response.status}). Попробуйте ещё раз.`, { status: response.status, data });
+    if (response.status === 401 && auth && bearer && getBearerToken() === bearer) clearBearerToken();
+    const message = response.status === 401 && (auth || /bearer|токен|сесси/i.test(data.error || ''))
+      ? 'Требуется вход' : data.error || `Ошибка сервера (${response.status}). Попробуйте ещё раз.`;
+    throw new ApiError(message, { status: response.status, data });
+  }
+
+  if (auth && bearer && getBearerToken() !== bearer) {
+    throw new ApiError('Требуется вход', { status: 401 });
   }
 
   return data;
 }
 
 export const getServices = () => apiRequest('/services');
-export const getMasters = () => apiRequest('/masters');
+export const getMasters = (serviceIds = []) => {
+  const query = new URLSearchParams();
+  serviceIds.forEach((id) => query.append('serviceId', String(id)));
+  return apiRequest(`/masters${query.size ? `?${query}` : ''}`);
+};
+export const getAvailability = (masterId, date, serviceIds, excludeBookingId = null) => {
+  const query = new URLSearchParams({ masterId: String(masterId), date });
+  serviceIds.forEach((id) => query.append('serviceId', String(id)));
+  if (excludeBookingId) query.set('excludeBookingId', String(excludeBookingId));
+  return apiRequest(`/availability?${query}`);
+};
+export const getCurrentClient = () => apiRequest('/me');
+export const updateCurrentClient = (body) => apiRequest('/me', { method: 'PATCH', body });
+export const createHold = (body) => apiRequest('/holds', { method: 'POST', body });
+export const releaseHold = (token, keepalive = false) => apiRequest(`/holds/${encodeURIComponent(token)}`, { method: 'DELETE', keepalive });
+export const createBooking = (body) => apiRequest('/bookings', { method: 'POST', body });
+export const getBooking = (id) => apiRequest(`/bookings/${encodeURIComponent(id)}`);
+export const getBookings = () => apiRequest('/bookings');
+export const cancelBooking = (id) => apiRequest(`/bookings/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
+export const rescheduleBooking = (id, startsAt) => apiRequest(`/bookings/${encodeURIComponent(id)}/reschedule`, { method: 'POST', body: { startsAt } });
 export const login = (body) => apiRequest('/auth/login', { method: 'POST', body, auth: false });
 export const register = (body) => apiRequest('/auth/register', { method: 'POST', body, auth: false });

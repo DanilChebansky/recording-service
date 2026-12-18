@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проверка записи — Ноготочки</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/booking.css">
+  <link rel="stylesheet" href="css/booking-result.css">
+  <script type="module" src="js/booking-review.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-in">
+    <a class="back" id="back-time" href="date-time.html" data-release>← К дате и времени</a>
+    <a class="brand" href="landing-nogotochki.html" aria-label="Ноготочки"><span class="brand-mark">н.</span><span>Ноготочки</span></a>
+    <div class="top-step"><b>04</b> / 04 · Проверка записи</div>
+  </div></header>
+  <main class="wrap review-page">
+    <nav class="progress" aria-label="Шаги записи">
+      <a class="completed" id="edit-step-services" href="services.html" data-release>Услуги</a><span>/</span>
+      <a class="completed" id="edit-step-master" href="master-selection.html" data-release>Мастер</a><span>/</span>
+      <a class="completed" id="edit-step-time" href="date-time.html" data-release>Дата и время</a><span>/</span>
+      <span class="current" aria-current="step">Проверка записи</span>
+    </nav>
+    <section class="intro"><div class="eyebrow">Перед подтверждением</div><h1>Проверьте запись</h1><p>Сверьте данные клиента и детали визита перед подтверждением.</p></section>
+    <div class="loading-label" id="review-loading" role="status">Загружаем данные записи…</div>
+    <div class="empty-state" id="missing-context" hidden><h2>Не удалось восстановить выбор</h2><p id="missing-text">Выберите услуги, мастера и время.</p><a class="btn btn-secondary" href="services.html">К услугам</a></div>
+    <div class="error-state" id="review-load-error" role="alert" hidden><p id="review-load-error-text"></p><button class="retry" id="retry-load" type="button">Повторить</button></div>
+    <form id="review-form" novalidate hidden>
+      <div class="review-layout">
+        <section class="review-panel" aria-labelledby="client-title">
+          <div class="panel-heading"><h2 id="client-title">Данные клиента</h2><p>Данные из аккаунта. Изменения можно сохранить в профиле.</p></div>
+          <div class="client-fields" id="client-fields" data-auth-content>
+            <label class="review-field">Имя<input id="client-first" maxlength="100" autocomplete="given-name" data-error-target="first-error"><span class="error-text" id="first-error"></span></label>
+            <label class="review-field">Фамилия<input id="client-last" maxlength="100" autocomplete="family-name" data-error-target="last-error"><span class="error-text" id="last-error"></span></label>
+            <label class="review-field">E-mail<input id="client-email" type="email" maxlength="254" autocomplete="email" data-error-target="email-error"><span class="error-text" id="email-error"></span></label>
+            <label class="review-field">Телефон<input id="client-phone" type="tel" maxlength="32" autocomplete="tel" data-error-target="phone-error"><span class="error-text" id="phone-error"></span></label>
+          </div>
+          <div class="profile-actions" id="profile-actions" hidden><button class="btn btn-secondary" id="save-profile" type="button" disabled>Сохранить данные профиля</button><p class="profile-status" id="profile-status" role="status" hidden></p></div>
+          <label class="review-field note-field" data-auth-content>Примечание к визиту <span class="field-hint">Необязательно</span><textarea id="client-note" maxlength="1000" rows="4"></textarea></label>
+          <div class="auth-prompt" id="auth-prompt" hidden><p id="auth-message">Для удержания времени и подтверждения записи войдите в аккаунт.</p><div class="inline-actions"><a class="btn btn-secondary" href="login.html?returnTo=booking-review.html">Войти</a><a class="btn btn-secondary" href="registration.html?returnTo=booking-review.html">Создать аккаунт</a></div></div>
+        </section>
+        <aside class="review-panel visit-panel" aria-labelledby="visit-title">
+          <div class="panel-heading"><h2 id="visit-title">Сводка визита</h2></div>
+          <div class="visit-detail"><div><span class="detail-label">Мастер</span><strong id="review-master">—</strong><small id="review-specialty"></small></div><a class="edit-link" id="edit-master" href="master-selection.html" data-release>Изменить</a></div>
+          <div class="visit-detail"><div><span class="detail-label">Дата и время</span><strong id="review-date">—</strong><small id="review-time"></small></div><a class="edit-link" id="edit-time" href="date-time.html" data-release>Изменить</a></div>
+          <div class="visit-detail"><span class="detail-label">Услуги</span><a class="edit-link" id="edit-services" href="services.html" data-release>Изменить</a></div>
+          <div class="review-services" id="review-services"></div>
+          <div class="review-totals"><div><span>Длительность</span><strong id="review-duration">—</strong></div><div><span>Итого</span><strong class="total-price" id="review-price">—</strong></div></div>
+          <div class="payment-note">Оплата в салоне после визита</div>
+        </aside>
+      </div>
+      <section class="hold-panel" id="hold-panel" aria-label="Удержание времени">
+        <div><strong>Время удержания</strong><p id="hold-description">Запрашиваем удержание…</p></div>
+        <div class="hold-clock" id="hold-clock" role="timer" aria-label="Осталось времени">—</div>
+        <button class="btn btn-secondary" id="retry-hold" type="button" hidden>Повторить удержание</button>
+      </section>
+      <div class="status-panel" id="review-status" role="alert" hidden><strong id="status-title"></strong><p id="status-message"></p><div class="inline-actions" id="status-actions"></div></div>
+      <div class="confirm-row"><p>После подтверждения запись появится в личном кабинете.</p><button class="btn btn-primary" id="confirm" type="submit" disabled>Подтвердить запись</button></div>
+    </form>
+    <footer class="footer"><span>Ноготочки · проверка записи</span><a href="landing-nogotochki.html">На главную</a></footer>
+  </main>
+</body>
+</html>

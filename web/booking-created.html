@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Запись создана — Ноготочки</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/booking.css">
+  <link rel="stylesheet" href="css/booking-result.css">
+  <script type="module" src="js/booking-created.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-in">
+    <a class="brand" href="landing-nogotochki.html" aria-label="Ноготочки"><span class="brand-mark">н.</span><span>Ноготочки</span></a>
+    <div class="top-step"><b>Запись</b> · результат</div>
+  </div></header>
+  <main class="wrap result-page">
+    <article class="result-card" aria-labelledby="result-title">
+      <div class="loading-label" id="result-loading" role="status">Загружаем результат…</div>
+      <div class="error-state" id="result-error" role="alert" hidden><h1 id="result-error-title">Не удалось показать запись</h1><p id="result-error-text"></p><a class="btn btn-secondary" href="client-account.html">В личный кабинет</a></div>
+      <div id="result-content" data-auth-content hidden>
+        <header class="result-head"><div class="result-mark" aria-hidden="true">✓</div><div class="eyebrow">Онлайн-запись</div><h1 id="result-title">Запись создана</h1><p>Запись подтверждена. Детали визита — ниже.</p></header>
+        <section class="result-summary" aria-labelledby="result-summary-title">
+          <h2 id="result-summary-title">Детали визита</h2>
+          <div class="review-services" id="result-services"></div>
+          <div class="review-totals"><div><span>Длительность</span><strong id="result-duration">—</strong></div><div><span>Итого</span><strong class="total-price" id="result-price">—</strong></div></div>
+          <div class="result-details"><div><span class="detail-label">Мастер</span><strong id="result-master">—</strong></div><div><span class="detail-label">Дата и время</span><strong id="result-date">—</strong></div><div><span class="detail-label">Код записи</span><strong id="result-code">—</strong></div></div>
+          <div class="payment-note">Оплата в салоне после визита</div>
+        </section>
+        <div class="result-actions"><a class="btn btn-primary" href="client-account.html">Перейти в личный кабинет</a><a class="btn btn-secondary" href="landing-nogotochki.html">На главную</a></div>
+        <p class="result-footnote">Уведомления о записи доступны в личном кабинете.</p>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

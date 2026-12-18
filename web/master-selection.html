@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Выбор мастера — Ноготочки</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/booking.css">
+  <script type="module" src="js/master-selection.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="back" id="back-to-services" href="services.html">← К услугам</a>
+      <a class="brand" href="landing-nogotochki.html" aria-label="Ноготочки"><span class="brand-mark">н.</span><span>Ноготочки</span></a>
+      <div class="top-step"><b>02</b> / 03 · Выбор мастера</div>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="progress" aria-label="Шаги записи">
+      <a href="services.html" class="completed">Услуги</a><span class="progress-sep">/</span>
+      <span class="current" aria-current="step">Мастер</span><span class="progress-sep">/</span><span class="future">Дата и время</span>
+    </nav>
+    <section class="intro">
+      <div class="eyebrow">Онлайн-запись · шаг 2</div>
+      <h1>Выберите мастера</h1>
+      <p>Подберём специалиста, который выполняет все выбранные услуги.</p>
+    </section>
+    <section class="service-summary" aria-labelledby="service-summary-title">
+      <div class="summary-service-block">
+        <div class="summary-label" id="service-summary-title">Ваши услуги</div>
+        <div id="service-summary-content" class="summary-items"></div>
+        <div id="service-summary-empty" class="summary-empty" hidden>Услуги не выбраны. <a href="services.html">Вернитесь и выберите услуги</a>.</div>
+      </div>
+      <div class="summary-total"><span>Общая длительность</span><strong id="summary-duration">—</strong></div>
+    </section>
+    <section aria-labelledby="masters-title">
+      <div class="section-heading"><h2 id="masters-title">Мастера</h2><p>Свободное время для записи проверим в календаре.</p></div>
+      <div class="loading-label" id="loading-label" role="status">Загружаем мастеров…</div>
+      <div class="loading-list" id="loading-list" aria-hidden="true">
+        <article class="master-skeleton"><span></span><span></span></article>
+        <article class="master-skeleton"><span></span><span></span></article>
+      </div>
+      <div class="master-list" id="master-list" aria-live="polite" hidden></div>
+      <div class="empty-state" id="no-services-state" hidden><h2>Сначала выберите услуги</h2><p>Вернитесь к предыдущему шагу и выберите одну или несколько услуг.</p><a class="btn btn-secondary" href="services.html">Выбрать услуги</a></div>
+      <div class="empty-state" id="no-masters-state" hidden><h2>Нет мастера для всех выбранных услуг</h2><p>Для всего набора пока нет доступного специалиста. Измените выбор услуг.</p><a class="btn btn-secondary" id="change-services" href="services.html">Изменить услуги</a></div>
+      <div class="error-state" id="master-error" role="alert" hidden><p id="master-error-text"></p><button class="retry" id="retry-masters" type="button">Повторить</button></div>
+    </section>
+    <div class="continue-row">
+      <p class="continue-help" id="continue-help">Выберите мастера, чтобы перейти к выбору даты и времени.</p>
+      <a class="btn btn-primary" id="next" href="date-time.html" aria-disabled="true">Далее к дате и времени <span aria-hidden="true">→</span></a>
+    </div>
+    <footer class="footer"><span>Ноготочки · выбор мастера</span><a href="landing-nogotochki.html">На главную</a></footer>
+  </main>
+</body>
+</html>

@@ -55,3 +55,10 @@ export function setBusy(button, busy, label) {
   button.disabled = busy;
   button.textContent = busy ? 'Отправляем…' : label;
 }
+export function bookingReturnLinks() {
+  if (new URLSearchParams(window.location.search).get('returnTo') !== 'booking-review.html') return false;
+  const otherPage = document.querySelector('.below a');
+  if (otherPage) otherPage.href = `${otherPage.getAttribute('href')}?returnTo=booking-review.html`;
+  return true;
+}
+

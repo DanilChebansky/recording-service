@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Дата и время — Ноготочки</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/booking.css">
+  <link rel="stylesheet" href="css/date-time.css">
+  <script type="module" src="js/date-time.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="back" id="back-master" href="master-selection.html">← К мастеру</a>
+      <a class="brand" href="landing-nogotochki.html" aria-label="Ноготочки"><span class="brand-mark">н.</span><span>Ноготочки</span></a>
+      <div class="top-step"><b>03</b> / 03 · Дата и время</div>
+    </div>
+  </header>
+  <main class="wrap date-page">
+    <section class="context-strip" id="reschedule-summary" hidden aria-label="Текущая запись">
+      <div><div class="summary-label">Сейчас записаны</div><strong id="old-visit"></strong></div>
+      <div class="duration-total">Услуги и мастер<strong id="locked-visit"></strong></div>
+    </section>
+    <div class="detail-notice" id="reschedule-result" role="status" hidden></div>
+    <nav class="progress" aria-label="Шаги записи">
+      <a class="completed" id="progress-services" href="services.html">Услуги</a><span class="progress-sep">/</span>
+      <a class="completed" id="progress-master" href="master-selection.html">Мастер</a><span class="progress-sep">/</span>
+      <span class="current" aria-current="step">Дата и время</span>
+    </nav>
+    <section class="intro">
+      <div class="eyebrow">Онлайн-запись · шаг 3</div>
+      <h1>Выберите дату и время</h1>
+      <p>Покажем свободные начала, в которые поместится весь визит.</p>
+    </section>
+    <section class="context-strip" aria-label="Сводка записи">
+      <div class="context-service-block">
+        <div class="summary-label">Услуги и мастер</div>
+        <div class="context-items" id="context-items"></div>
+      </div>
+      <div class="duration-total">Суммарная длительность<strong id="total-duration">—</strong></div>
+    </section>
+    <div class="missing-context" id="missing-context" hidden>
+      <div class="state-mark" aria-hidden="true">!</div>
+      <h2>Не удалось восстановить выбор</h2>
+      <p>Вернитесь к услугам и мастеру, чтобы продолжить запись.</p>
+      <div class="context-actions"><a class="btn btn-secondary" id="missing-services" href="services.html">К услугам</a><a class="btn btn-secondary" id="missing-master" href="master-selection.html">К мастеру</a></div>
+    </div>
+    <div class="calendar-layout" id="calendar-content">
+      <section class="panel" aria-labelledby="calendar-title">
+        <div class="month-head">
+          <div class="month-title" id="calendar-title"></div>
+          <div class="month-actions">
+            <button class="month-btn" id="prev-month" type="button" aria-label="Предыдущий месяц">‹</button>
+            <button class="month-btn" id="next-month" type="button" aria-label="Следующий месяц">›</button>
+          </div>
+        </div>
+        <div class="loading-label" id="calendar-loading" role="status" hidden>Загружаем расписание…</div>
+        <div class="calendar-skeleton" id="calendar-skeleton" aria-hidden="true" hidden><span></span><span></span><span></span></div>
+        <div id="calendar-view">
+          <div class="calendar-grid" id="calendar-grid" role="group" aria-label="Выбор даты"></div>
+          <div class="calendar-legend">
+            <span class="legend-item"><i class="legend-mark"></i>Есть свободное время</span>
+            <span class="legend-item"><i class="legend-mark selected"></i>Выбрана</span>
+            <span class="legend-item"><i class="legend-mark none"></i>Нет свободных окон</span>
+          </div>
+          <div class="calendar-month-empty" id="empty-month" hidden>В этом месяце нет свободных окон. Попробуйте следующий месяц или измените выбор услуг и мастера.</div>
+        </div>
+        <div class="error-state" id="calendar-error" role="alert" hidden><p id="calendar-error-text"></p><button class="retry" id="retry-calendar" type="button">Повторить</button></div>
+      </section>
+      <section class="panel" aria-labelledby="slots-title">
+        <div class="slots-head"><div><h2 id="slots-title">Свободное время</h2><p id="selected-date-label">Сначала выберите дату</p></div></div>
+        <div class="choose-day" id="choose-day"><div class="state-mark" aria-hidden="true">◷</div><p>Выберите доступную дату — покажем начала времени с интервалом 15 минут.</p></div>
+        <div class="slot-loading" id="slot-loading" role="status" hidden><span class="spinner" aria-hidden="true"></span>Загружаем свободное время…</div>
+        <div class="error-state" id="slot-error" role="alert" hidden><p id="slot-error-text"></p><button class="retry" id="retry-slots" type="button">Повторить</button></div>
+        <div class="no-slots-day" id="no-slots-day" hidden>
+          <div class="state-mark" aria-hidden="true">—</div><h3>На эту дату нет свободного времени</h3>
+          <p id="nearest-copy">Поищем ближайшее доступное окно.</p>
+          <a class="btn-link" id="nearest-link" href="#" hidden></a>
+          <div class="search-hints"><span>Чтобы расширить поиск:</span><a id="hint-services" href="services.html">измените набор услуг</a><a id="hint-master" href="master-selection.html">выберите другого мастера</a></div>
+        </div>
+        <div class="slot-grid" id="slot-grid" hidden></div>
+        <div class="selected-slot-note" id="selected-slot-note" hidden></div>
+        <p class="slot-hint" id="slot-hint" hidden>Начала без свободного окна показаны неактивными. Шаг сетки — 15 минут.</p>
+      </section>
+    </div>
+    <div class="action-row" id="action-row">
+      <div class="back-actions"><a class="btn btn-secondary" id="back-master-bottom" href="master-selection.html">← К мастеру</a><a class="btn btn-secondary" id="back-services-bottom" href="services.html">Изменить услуги</a></div>
+      <button class="btn btn-primary" id="continue" type="button" disabled>Продолжить <span aria-hidden="true">→</span></button>
+    </div>
+  </main>
+</body>
+</html>

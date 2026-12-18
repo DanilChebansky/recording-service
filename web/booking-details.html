@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Детали записи — Ноготочки</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/client-header.css">
+  <link rel="stylesheet" href="css/client-account.css">
+  <link rel="stylesheet" href="css/booking-result.css">
+  <script type="module" src="js/booking-details.js"></script>
+  <script type="module" src="js/client-header.js"></script>
+</head>
+<body>
+  <div id="client-header-root"></div>
+  <main class="wrap account-main detail-page">
+    <a class="edit-link" href="client-account.html">← К моим записям</a>
+    <header class="account-heading"><div class="eyebrow">Личный кабинет</div><h1>Детали записи</h1></header>
+    <p class="account-status" id="detail-status" role="status">Загружаем запись…</p>
+    <button class="btn btn-secondary" id="detail-retry" type="button" hidden>Повторить</button>
+    <a class="btn btn-secondary" id="detail-login" href="login.html" hidden>Войти</a>
+    <article class="detail-card" id="detail-content" data-auth-content hidden>
+      <div class="booking-card-head"><h2 id="detail-code"></h2><span class="booking-badge" id="detail-badge"></span></div>
+      <h3>Услуги</h3>
+      <div class="review-services detail-services" id="detail-services"></div>
+      <div class="review-totals"><div><span>Длительность</span><strong id="detail-duration"></strong></div><div><span>Итого</span><strong class="total-price" id="detail-price"></strong></div></div>
+      <div class="detail-facts">
+        <div><span class="detail-label">Мастер</span><strong id="detail-master"></strong></div>
+        <div><span class="detail-label">Дата</span><strong id="detail-date"></strong></div>
+        <div><span class="detail-label">Время</span><strong id="detail-time"></strong></div>
+      </div>
+      <p class="timezone-note" id="detail-zone"></p>
+      <p class="detail-notice">Оплата в салоне после визита.</p>
+      <p id="detail-note" hidden></p>
+      <div class="client-actions" id="detail-actions" hidden>
+        <a class="btn btn-secondary" id="detail-reschedule" href="client-account.html">Перенести</a>
+        <a class="btn btn-danger" id="detail-cancel" href="client-account.html">Отменить</a>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

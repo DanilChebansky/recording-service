@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Выбор услуг — Ноготочки</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/booking.css">
+  <script type="module" src="js/services.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="back" href="landing-nogotochki.html">← На главную</a>
+      <a class="brand" href="landing-nogotochki.html" aria-label="Ноготочки"><span class="brand-mark">н.</span><span>Ноготочки</span></a>
+      <div class="top-step"><b>01</b> / 03 · Выбор услуг</div>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="progress" aria-label="Шаги записи">
+      <span class="current" aria-current="step">Услуги</span><span class="progress-sep">/</span>
+      <span class="future">Мастер</span><span class="progress-sep">/</span><span class="future">Дата и время</span>
+    </nav>
+    <section class="intro">
+      <div class="eyebrow">Онлайн-запись · шаг 1</div>
+      <h1>Выберите услуги</h1>
+      <p>Можно выбрать несколько услуг. Покажем, сколько займёт визит и сколько он будет стоить.</p>
+    </section>
+    <div class="booking-layout">
+      <section class="catalog" aria-labelledby="catalog-title">
+        <div class="catalog-head"><h2 id="catalog-title">Доступные услуги</h2><span class="catalog-count" id="service-count" aria-live="polite"></span></div>
+        <div class="filters" id="filters" aria-label="Фильтр услуг">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">Все услуги</button>
+          <button class="filter" type="button" data-filter="manicure" aria-pressed="false">Маникюр</button>
+          <button class="filter" type="button" data-filter="brows" aria-pressed="false">Брови</button>
+          <button class="filter" type="button" data-filter="other" aria-pressed="false">Другое</button>
+        </div>
+        <div class="service-list" id="service-list" aria-live="polite" aria-busy="true">
+          <article class="service-skeleton" aria-hidden="true"><span></span><span></span><span></span></article>
+          <article class="service-skeleton" aria-hidden="true"><span></span><span></span><span></span></article>
+          <article class="service-skeleton" aria-hidden="true"><span></span><span></span><span></span></article>
+        </div>
+        <div class="error-state" id="service-error" role="alert" hidden><p id="service-error-text"></p><button class="retry" id="retry-services" type="button">Повторить</button></div>
+      </section>
+      <aside class="summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">Ваша запись</h2>
+        <div class="summary-empty" id="summary-empty"><b>Пока ничего не выбрано</b>Добавьте одну или несколько услуг, чтобы увидеть расчёт.</div>
+        <div class="selected-list" id="selected-list" hidden></div>
+        <div class="totals" id="totals" hidden>
+          <div class="total-row"><span>Длительность</span><strong id="total-duration">—</strong></div>
+          <div class="total-row grand-total"><span>Итого</span><strong id="total-price">—</strong></div>
+        </div>
+        <button class="btn btn-primary" id="next" type="button" disabled>Далее <span aria-hidden="true">→</span></button>
+        <p class="next-help" id="next-help">Выберите хотя бы одну услугу.</p>
+        <p class="save-message" id="save-message" role="status" hidden></p>
+      </aside>
+    </div>
+    <footer class="footer"><span>Ноготочки · выбор услуг</span><a href="landing-nogotochki.html">На главную</a></footer>
+  </main>
+</body>
+</html>

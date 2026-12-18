@@ -1,0 +1,22 @@
+.cancel-page { max-width: 850px; padding: var(--spacing-8) 0; }
+.cancel-heading { margin-bottom: var(--spacing-6); }
+.cancel-heading h1 { margin: var(--spacing-1) 0; color: var(--color-heading); font-size: var(--font-size-heading-1); line-height: var(--line-height-heading-1); }
+.cancel-heading p, .cancel-panel p { color: var(--color-text-secondary); }
+.cancel-panel { padding: var(--spacing-6); border: 1px solid var(--color-border); border-radius: var(--radius-panel); background: var(--color-white); box-shadow: var(--shadow-subtle); }
+.cancel-panel .booking-card-head { padding-bottom: var(--spacing-4); border-bottom: 1px solid var(--color-border); }
+.cancel-panel h2, .cancel-panel h3 { margin: 0; color: var(--color-heading); }
+.cancel-panel h3 { margin: var(--spacing-4) 0 var(--spacing-2); font-size: var(--font-size-heading-3); }
+.cancel-panel .client-actions { justify-content: flex-end; padding-top: var(--spacing-4); border-top: 1px solid var(--color-border); }
+.cancel-panel .btn { width: auto; margin: 0; }
+.cancel-totals, .cancel-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-3); margin: var(--spacing-4) 0; }
+.cancel-facts > div { padding: var(--spacing-3); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-card); }
+.cancel-note { padding: var(--spacing-3); border-radius: var(--radius-field); color: var(--color-warning); background: var(--color-warning-background); }
+.cancel-note p { margin: 0; color: inherit; }
+.cancel-success { margin-top: var(--spacing-4); text-align: center; border-color: var(--color-success); }
+.cancel-footer { display: flex; justify-content: space-between; gap: var(--spacing-3); margin-top: var(--spacing-4); padding-top: var(--spacing-3); border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: var(--font-size-caption); }
+.cancel-footer a { color: var(--color-button); }
+@media (max-width: 600px) {
+  .cancel-page, .cancel-panel { padding: var(--spacing-4) 0; }
+  .cancel-panel { padding: var(--spacing-4); }
+  .cancel-panel .client-actions .btn { width: 100%; }
+}

@@ -43,6 +43,7 @@ function renderGuest(root) {
 function renderProfile(root, user) {
   const right = createHeader(root);
   const profile = make('div', 'client-header-profile');
+  profile.setAttribute('data-auth-content', '');
   const first = user.firstName?.trim() || '';
   const last = user.lastName?.trim() || '';
   const initials = `${first[0] || ''}${last[0] || ''}`.toLocaleUpperCase('ru-RU') || 'К';
@@ -61,12 +62,10 @@ function renderProfile(root, user) {
       await apiRequest('/auth/logout', { method: 'POST' });
       clearBearerToken();
       renderGuest(root);
-      window.dispatchEvent(new CustomEvent('client-auth-changed', { detail: { authenticated: false } }));
     } catch (error) {
       if (error.status === 401) {
         clearBearerToken();
         renderGuest(root);
-        window.dispatchEvent(new CustomEvent('client-auth-changed', { detail: { authenticated: false } }));
       } else {
         showHeaderFeedback(right, error.message);
         logout.disabled = false;
@@ -110,7 +109,6 @@ async function loadClientHeader(root) {
     if (error.status === 401) {
       clearBearerToken();
       renderGuest(root);
-      window.dispatchEvent(new CustomEvent('client-auth-changed', { detail: { authenticated: false } }));
     } else {
       renderLoadError(root, error.message);
     }
@@ -118,3 +116,9 @@ async function loadClientHeader(root) {
 }
 
 for (const root of roots) loadClientHeader(root);
+window.addEventListener('client-auth-changed', (event) => {
+  if (!event.detail?.authenticated) roots.forEach(renderGuest);
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) roots.forEach(loadClientHeader);
+});

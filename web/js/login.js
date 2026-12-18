@@ -1,5 +1,5 @@
 import { clearBearerToken, login, setBearerToken } from './api.js';
-import { bindPasswordToggles, clearFieldErrors, setBusy, setFieldError, showApiError } from './auth-common.js';
+import { bindPasswordToggles, bookingReturnLinks, clearFieldErrors, setBusy, setFieldError, showApiError } from './auth-common.js';
 
 const form = document.querySelector('#login-form');
 const email = document.querySelector('#email');
@@ -10,6 +10,7 @@ const fields = { email, password };
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 bindPasswordToggles();
+const returnToBooking = bookingReturnLinks();
 
 function validate() {
   let valid = true;
@@ -46,7 +47,7 @@ form.addEventListener('submit', async (event) => {
     if (typeof result.token !== 'string' || !result.token) throw new Error('Сервер не вернул токен авторизации. Попробуйте ещё раз.');
     if (!result.user?.roles?.includes('client')) throw new Error('Этот экран предназначен для входа в аккаунт клиента.');
     setBearerToken(result.token);
-    window.location.assign('client-account.html');
+    window.location.assign(returnToBooking ? 'booking-review.html' : 'client-account.html');
   } catch (error) {
     showApiError(error, fields, status);
     setBusy(submit, false, 'Войти');

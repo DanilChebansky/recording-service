@@ -18,8 +18,23 @@
     <section class="account-panel" aria-labelledby="bookings-title">
       <h2 id="bookings-title">Мои записи</h2>
       <div id="account-status" class="account-status" role="status" aria-live="polite">Загружаем записи…</div>
-      <div id="bookings" class="booking-list" aria-live="polite" aria-busy="true"></div>
-      <a class="btn btn-primary account-cta" href="services.html">Выбрать услугу</a>
+      <div id="account-content" data-auth-content hidden>
+        <div class="account-tabs" role="tablist" aria-label="Разделы записей">
+          <button type="button" role="tab" id="tab-active" aria-controls="active-panel" aria-selected="true">Ближайшие записи</button>
+          <button type="button" role="tab" id="tab-history" aria-controls="history-panel" aria-selected="false" tabindex="-1">История</button>
+        </div>
+        <section id="active-panel" role="tabpanel" aria-labelledby="tab-active">
+          <div class="booking-list" id="active-list"></div>
+          <div class="account-empty" id="active-empty" hidden><span class="empty-mark" aria-hidden="true">＋</span><h3>Пока нет записей</h3><p>Когда вы запишетесь в салон, ближайший визит появится здесь.</p><a class="btn btn-primary" href="services.html">Выбрать услугу</a></div>
+        </section>
+        <section id="history-panel" role="tabpanel" aria-labelledby="tab-history" hidden>
+          <div class="booking-list" id="history-list"></div>
+          <div class="account-empty" id="history-empty" hidden><span class="empty-mark" aria-hidden="true">↺</span><h3>История пока пуста</h3><p>Здесь появятся прошедшие и отменённые записи.</p></div>
+        </section>
+        <p class="timezone-note" id="timezone-note"></p>
+      </div>
+      <button class="btn btn-secondary" id="retry-bookings" type="button" hidden>Повторить</button>
+      <a class="btn btn-secondary" id="account-login" href="login.html" hidden>Войти</a>
     </section>
   </main>
 </body>

@@ -130,6 +130,7 @@ async function updateAuthLink() {
 loadServices();
 loadMasters();
 updateAuthLink();
+window.addEventListener('client-auth-changed', (event) => { if (!event.detail?.authenticated) updateAuthLink(); });
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) updateAuthLink();
 });

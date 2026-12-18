@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Отмена записи — Ноготочки</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/booking.css">
+  <link rel="stylesheet" href="css/booking-result.css">
+  <link rel="stylesheet" href="css/client-account.css">
+  <link rel="stylesheet" href="css/booking-cancel.css">
+  <script type="module" src="js/booking-cancel.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-in">
+    <a class="back" id="back-detail" href="client-account.html">← Оставить запись</a>
+    <a class="brand" href="landing-nogotochki.html" aria-label="Ноготочки"><span class="brand-mark">н.</span><span>Ноготочки</span></a>
+    <div class="top-step"><b>Клиент</b> · подтверждение отмены</div>
+  </div></header>
+  <main class="wrap cancel-page">
+    <header class="cancel-heading"><div class="eyebrow">Изменение записи</div><h1>Отмена записи</h1><p>Проверьте детали и подтвердите отмену, если хотите отказаться от визита.</p></header>
+    <p id="cancel-load" role="status">Загружаем запись…</p>
+    <section class="cancel-panel" id="cancel-content" data-auth-content hidden aria-labelledby="cancel-title">
+      <div class="booking-card-head"><div><h2 id="cancel-title"></h2><p>Запись активна до подтверждения отмены.</p></div><span class="booking-badge" id="cancel-badge"></span></div>
+      <h3>Услуги</h3>
+      <div id="cancel-services" class="review-services"></div>
+      <div class="cancel-totals"><div><span class="detail-label">Общая длительность</span><strong id="cancel-duration"></strong></div><div><span class="detail-label">Итого</span><strong id="cancel-price"></strong></div></div>
+      <div class="cancel-facts">
+        <div><span class="detail-label">Мастер</span><strong id="cancel-master"></strong></div>
+        <div><span class="detail-label">Дата</span><strong id="cancel-date"></strong></div>
+        <div><span class="detail-label">Время</span><strong id="cancel-time"></strong></div>
+        <div><span class="detail-label">Статус</span><strong id="cancel-status"></strong></div>
+      </div>
+      <div class="cancel-note" role="note"><strong>Подтвердите действие</strong><p>После отмены время освободится, а запись останется в истории. Если вы оставите запись, она останется активной.</p></div>
+      <p class="cancel-warning" id="cancel-warning" hidden>До визита осталось меньше 24 часов. Проверьте планы перед отменой.</p>
+      <p id="cancel-sending" role="status" hidden>Отправляем запрос на отмену…</p>
+      <p class="cancel-error" id="cancel-error" role="alert" hidden></p>
+      <div class="client-actions">
+        <a class="btn btn-secondary" id="leave-booking" href="client-account.html">Оставить запись</a>
+        <button class="btn btn-danger" id="confirm-cancel" type="button">Да, отменить</button>
+      </div>
+    </section>
+    <section class="cancel-panel" id="cancel-unavailable" role="alert" hidden>
+      <p id="unavailable-text"></p><a class="btn btn-secondary" id="unavailable-link" href="client-account.html">В личный кабинет</a>
+    </section>
+    <section class="cancel-panel cancel-success" id="cancel-success" data-auth-content role="status" hidden>
+      <h2>Запись отменена</h2><p>Запись доступна в истории личного кабинета.</p>
+      <a class="btn btn-primary" href="client-account.html?tab=history">Вернуться в личный кабинет</a>
+    </section>
+    <footer class="cancel-footer"><span>Ноготочки · Отмена записи</span><a href="landing-nogotochki.html">На главную</a></footer>
+  </main>
+</body>
+</html>
