@@ -1,4 +1,4 @@
-import { clearBearerToken, login, setBearerToken } from './api.js';
+import { clearBearerToken, getCurrentClient, login, setBearerToken } from './api.js';
 import { bindPasswordToggles, bookingReturnLinks, clearFieldErrors, setBusy, setFieldError, showApiError } from './auth-common.js';
 
 const form = document.querySelector('#login-form');
@@ -45,9 +45,11 @@ form.addEventListener('submit', async (event) => {
   try {
     const result = await login({ email: email.value.trim(), password: password.value });
     if (typeof result.token !== 'string' || !result.token) throw new Error('Сервер не вернул токен авторизации. Попробуйте ещё раз.');
-    if (!result.user?.roles?.includes('client')) throw new Error('Этот экран предназначен для входа в аккаунт клиента.');
     setBearerToken(result.token);
-    window.location.assign(returnToBooking ? 'booking-review.html' : 'client-account.html');
+    const { user } = await getCurrentClient();
+    if (user?.roles?.includes('admin')) window.location.assign('/admin');
+    else if (user?.roles?.includes('client')) window.location.assign(returnToBooking ? 'booking-review.html' : 'client-account.html');
+    else throw new Error('Для этой учётной записи нет доступного раздела.');
   } catch (error) {
     showApiError(error, fields, status);
     setBusy(submit, false, 'Войти');

@@ -126,7 +126,13 @@ async function updateAuthLink() {
   mobileAuthLink.textContent = authLink.textContent;
   authMessage.hidden = true;
   try {
-    await apiRequest('/me');
+    const { user } = await apiRequest('/me');
+    if (user.roles?.includes('admin')) {
+      authLink.href = '/admin';
+      authLink.textContent = 'Администратор';
+      mobileAuthLink.href = authLink.href;
+      mobileAuthLink.textContent = authLink.textContent;
+    }
   } catch (error) {
     if (error.status === 401) {
       clearBearerToken();

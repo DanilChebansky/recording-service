@@ -27,6 +27,10 @@ function issueToken(userId) {
   db.prepare('INSERT INTO auth_sessions(user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?)').run(userId,tokenHash(token),expires,stamp);
   return {token,expiresAt:expires};
 }
+function setAdminCookie(res, token) {
+  const secure=process.env.NODE_ENV==='production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `admin_session=${token}; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${token ? tokenTtlMinutes*60 : 0}${secure}`);
+}
 function limitRequests(req, name, maximum, windowMs) {
   const key=`${name}:${req.socket.remoteAddress??'unknown'}`, stamp=Date.now();
   let state=rateLimits.get(key);
@@ -56,8 +60,10 @@ function localToUtc(date, time, zone) {
   return new Date(guess).toISOString().replace('.000Z','Z');
 }
 function localDate(utc, zone) { return new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(utc)); }
-function readToken(req) {
-  const token=(req.headers.authorization??'').match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
+function readToken(req, allowAdminCookie=false) {
+  const bearer=(req.headers.authorization??'').match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
+  const cookie=allowAdminCookie ? (req.headers.cookie??'').match(/(?:^|;\s*)admin_session=([A-Za-z0-9_-]{43})(?:;|$)/)?.[1] : null;
+  const token=bearer || cookie;
   if(!token)throw new HttpError(401,'Требуется действующий bearer-токен.');
   const user=db.prepare(`SELECT u.id,u.person_id,u.is_active FROM auth_sessions s JOIN users u ON u.id=s.user_id
     WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?`).get(tokenHash(token),now());
@@ -150,19 +156,21 @@ function saveBooking(user, masterId, startsAt, rows, note, existingId=null, hold
   if(holdToken)holds.delete(holdToken);
   return bookingDetail(existingId,clientPersonId);
 }
-async function route(req,res){const url=new URL(req.url,'http://localhost'),path=url.pathname,method=req.method;const numericSegment=path.match(/\/(\d+)(?:\/|$)/);if(numericSegment&&!int(Number(numericSegment[1])))throw new HttpError(400,'Некорректный идентификатор ресурса.');let user=null; if(path!='/api/health'&&path!='/api/auth/register'&&path!='/api/auth/login'&&path!='/api/services'&&path!='/api/masters'&&!path.startsWith('/api/masters/')&&!path.startsWith('/api/availability'))user=readToken(req); const b=['POST','PUT','PATCH'].includes(method)?await bodyOf(req):{}; const admin=()=>{if(!user)throw new HttpError(401,'Требуется авторизация.');if(!user.roles.includes('admin'))throw new HttpError(403,'Недостаточно прав.')};
+async function route(req,res){const url=new URL(req.url,'http://localhost'),path=url.pathname,method=req.method;const numericSegment=path.match(/\/(\d+)(?:\/|$)/);if(numericSegment&&!int(Number(numericSegment[1])))throw new HttpError(400,'Некорректный идентификатор ресурса.');let user=null; if(path!='/api/health'&&path!='/api/auth/register'&&path!='/api/auth/login'&&path!='/api/services'&&path!='/api/masters'&&!path.startsWith('/api/masters/')&&!path.startsWith('/api/availability'))user=readToken(req); const admin=()=>requireRole(user,'admin','Этот раздел только для администраторов'); if(path.startsWith('/api/admin/'))admin(); const b=['POST','PUT','PATCH'].includes(method)?await bodyOf(req):{};
  if(method==='GET'&&path==='/api/health')return json(res,200,{ok:true});
  if(method==='POST'&&path==='/api/auth/register'){
+  setAdminCookie(res,'');
   limitRequests(req,'register',5,60*60_000);
   requireValue(typeof b.email==='string'&&b.email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)&&typeof b.password==='string'&&b.password.length>=12&&b.password.length<=200&&shortText(b.firstName,100)&&shortText(b.lastName,100)&&(b.phone===undefined||b.phone===null||typeof b.phone==='string'&&b.phone.length<=32),'Проверьте имя, фамилию, телефон, e-mail и пароль длиной от 12 до 200 символов.');
-  const stamp=now();db.exec('BEGIN IMMEDIATE');try{const person=db.prepare('INSERT INTO people(first_name,last_name,phone,created_at,updated_at) VALUES(?,?,?,?,?)').run(b.firstName.trim(),b.lastName.trim(),b.phone?.trim()||null,stamp,stamp);const uid=Number(db.prepare('INSERT INTO users(person_id,email,password_hash,is_active,created_at,updated_at) VALUES(?,?,?,1,?,?)').run(Number(person.lastInsertRowid),b.email.trim().toLowerCase(),hashPassword(b.password),stamp,stamp).lastInsertRowid);db.prepare("INSERT INTO user_roles(user_id,role) VALUES(?,'client')").run(uid);const roles=db.prepare('SELECT role FROM user_roles WHERE user_id=?').all(uid).map(x=>x.role);const session=issueToken(uid);db.exec('COMMIT');return json(res,201,{...session,user:{id:uid,email:b.email.trim().toLowerCase(),firstName:b.firstName.trim(),lastName:b.lastName.trim(),roles}})}catch(e){db.exec('ROLLBACK');if(String(e.message).includes('UNIQUE'))throw new HttpError(409,'Аккаунт с таким e-mail уже существует.');throw e}
+  const stamp=now();db.exec('BEGIN IMMEDIATE');try{const person=db.prepare('INSERT INTO people(first_name,last_name,phone,created_at,updated_at) VALUES(?,?,?,?,?)').run(b.firstName.trim(),b.lastName.trim(),b.phone?.trim()||null,stamp,stamp);const uid=Number(db.prepare('INSERT INTO users(person_id,email,password_hash,is_active,created_at,updated_at) VALUES(?,?,?,1,?,?)').run(Number(person.lastInsertRowid),b.email.trim().toLowerCase(),hashPassword(b.password),stamp,stamp).lastInsertRowid);db.prepare("INSERT INTO user_roles(user_id,role) VALUES(?,'client')").run(uid);const roles=db.prepare('SELECT role FROM user_roles WHERE user_id=?').all(uid).map(x=>x.role);const session=issueToken(uid);db.exec('COMMIT');setAdminCookie(res,session.token);return json(res,201,{...session,user:{id:uid,email:b.email.trim().toLowerCase(),firstName:b.firstName.trim(),lastName:b.lastName.trim(),roles}})}catch(e){db.exec('ROLLBACK');if(String(e.message).includes('UNIQUE'))throw new HttpError(409,'Аккаунт с таким e-mail уже существует.');throw e}
  }
  if(method==='POST'&&path==='/api/auth/login'){
+  setAdminCookie(res,'');
   limitRequests(req,'login',5,15*60_000);
   requireValue(typeof b.email==='string'&&b.email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)&&typeof b.password==='string'&&b.password.length>=12&&b.password.length<=200,'Укажите корректный e-mail и пароль длиной от 12 до 200 символов.');
-  const account=db.prepare('SELECT id,person_id,email,password_hash,is_active FROM users WHERE email=? COLLATE NOCASE').get(b.email.trim());const passwordMatches=verifyPassword(b.password,account?.password_hash??DUMMY_PASSWORD_HASH);if(!account||!account.is_active||!passwordMatches)throw new HttpError(401,'Неверный e-mail или пароль.');const person=db.prepare('SELECT first_name,last_name FROM people WHERE id=?').get(account.person_id),roles=db.prepare('SELECT role FROM user_roles WHERE user_id=?').all(account.id).map(x=>x.role),session=issueToken(account.id);return json(res,200,{...session,user:{id:account.id,email:account.email,firstName:person.first_name,lastName:person.last_name,roles}})
+  const account=db.prepare('SELECT id,person_id,email,password_hash,is_active FROM users WHERE email=? COLLATE NOCASE').get(b.email.trim());const passwordMatches=verifyPassword(b.password,account?.password_hash??DUMMY_PASSWORD_HASH);if(!account||!account.is_active||!passwordMatches)throw new HttpError(401,'Неверный e-mail или пароль.');const person=db.prepare('SELECT first_name,last_name FROM people WHERE id=?').get(account.person_id),roles=db.prepare('SELECT role FROM user_roles WHERE user_id=?').all(account.id).map(x=>x.role),session=issueToken(account.id);setAdminCookie(res,session.token);return json(res,200,{...session,user:{id:account.id,email:account.email,firstName:person.first_name,lastName:person.last_name,roles}})
  }
- if(method==='POST'&&path==='/api/auth/logout'){const bearer=(req.headers.authorization??'').match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];db.prepare('UPDATE auth_sessions SET revoked_at=? WHERE token_hash=? AND user_id=? AND revoked_at IS NULL').run(now(),tokenHash(bearer),user.id);for(const [key,h] of holds)if(h.userId===user.id)holds.delete(key);return json(res,200,{ok:true})}
+ if(method==='POST'&&path==='/api/auth/logout'){const bearer=(req.headers.authorization??'').match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];db.prepare('UPDATE auth_sessions SET revoked_at=? WHERE token_hash=? AND user_id=? AND revoked_at IS NULL').run(now(),tokenHash(bearer),user.id);for(const [key,h] of holds)if(h.userId===user.id)holds.delete(key);setAdminCookie(res,'');return json(res,200,{ok:true})}
  if(method==='GET'&&path==='/api/me'){const p=db.prepare('SELECT first_name firstName,last_name lastName,phone FROM people WHERE id=?').get(user.person_id),u=db.prepare('SELECT email FROM users WHERE id=?').get(user.id);return json(res,200,{user:{id:user.id,email:u.email,...p,roles:user.roles}})}if(method==='PATCH'&&path==='/api/me'){requireValue((b.firstName===undefined||shortText(b.firstName,100))&&(b.lastName===undefined||shortText(b.lastName,100))&&(b.phone===undefined||b.phone===null||typeof b.phone==='string'&&b.phone.length<=32)&&(b.email===undefined||typeof b.email==='string'&&b.email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)),'Проверьте имя, фамилию, телефон и e-mail.');const stamp=now();db.exec('BEGIN IMMEDIATE');try{db.prepare('UPDATE people SET first_name=COALESCE(?,first_name),last_name=COALESCE(?,last_name),phone=CASE WHEN ? THEN ? ELSE phone END,updated_at=? WHERE id=?').run(b.firstName?.trim()??null,b.lastName?.trim()??null,b.phone!==undefined?1:0,b.phone?.trim()||null,stamp,user.person_id);if(b.email!==undefined)db.prepare('UPDATE users SET email=?,updated_at=? WHERE id=?').run(b.email.trim().toLowerCase(),stamp,user.id);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}const p=db.prepare('SELECT first_name firstName,last_name lastName,phone FROM people WHERE id=?').get(user.person_id),u=db.prepare('SELECT email FROM users WHERE id=?').get(user.id);return json(res,200,{user:{id:user.id,email:u.email,...p,roles:user.roles}})}if(method==='GET'&&path==='/api/notifications'){return json(res,200,{notifications:db.prepare('SELECT id,booking_id bookingId,type,title,message,created_at createdAt,read_at readAt FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(user.id)})}let noteMatch=path.match(/^\/api\/notifications\/(\d+)\/read$/);if(method==='POST'&&noteMatch){const id=Number(noteMatch[1]),r=db.prepare('UPDATE notifications SET read_at=? WHERE id=? AND user_id=? AND read_at IS NULL').run(now(),id,user.id);if(!r.changes&&!db.prepare('SELECT 1 FROM notifications WHERE id=? AND user_id=?').get(id,user.id))throw new HttpError(404,'Уведомление не найдено.');return json(res,200,{ok:true})}if(method==='GET'&&path==='/api/services'){const rows=db.prepare(`SELECT s.id,s.category,sv.name,sv.description,sv.duration_minutes durationMinutes,sv.price_minor priceMinor FROM services s JOIN service_versions sv ON sv.service_id=s.id AND sv.version_no=(SELECT max(x.version_no) FROM service_versions x WHERE x.service_id=s.id) WHERE s.is_active=1 ORDER BY s.category,sv.name`).all();return json(res,200,{services:rows})}
  if(method==='GET'&&path==='/api/masters'){const services=url.searchParams.getAll('serviceId').map(Number);if(services.length>20||services.some(x=>!int(x))||new Set(services).size!==services.length)throw new HttpError(400,'Укажите не более 20 неповторяющихся serviceId.');if(services.length&&db.prepare(`SELECT id FROM services WHERE is_active=1 AND id IN (${services.map(()=>'?').join(',')})`).all(...services).length!==new Set(services).size)throw new HttpError(400,'Одна или несколько услуг недоступны.');const sql=`SELECT m.id,p.first_name firstName,p.last_name lastName,m.specialization,m.photo_url photoUrl FROM masters m JOIN people p ON p.id=m.person_id WHERE m.is_active=1 AND m.is_bookable=1 ${services.length?`AND NOT EXISTS(SELECT 1 FROM json_each(?) j WHERE NOT EXISTS(SELECT 1 FROM master_services ms WHERE ms.master_id=m.id AND ms.service_id=j.value))`:''} ORDER BY p.first_name`;const result=db.prepare(sql).all(...(services.length?[JSON.stringify(services)]:[]));return json(res,200,{masters:result})}
  if(method==='GET'&&path==='/api/availability'){const masterId=Number(url.searchParams.get('masterId')),date=url.searchParams.get('date'),ids=url.searchParams.getAll('serviceId').map(Number),excludeText=url.searchParams.get('excludeBookingId');requireValue(int(masterId)&&validDate(date),'Нужны корректные masterId и date (YYYY-MM-DD).');const rows=serviceRows(ids);masterOk(masterId,rows);let excludeBookingId=null;if(excludeText!==null){excludeBookingId=Number(excludeText);requireValue(int(excludeBookingId),'Некорректный excludeBookingId.');const caller=readToken(req);requireRole(caller,'client','Исключать запись из проверки времени может только её клиент.');const own=db.prepare("SELECT master_id FROM bookings WHERE id=? AND client_person_id=? AND status IN ('pending','confirmed')").get(excludeBookingId,caller.person_id);if(!own)throw new HttpError(404,'Активная запись не найдена.');if(own.master_id!==masterId)throw new HttpError(400,'Мастер не совпадает с переносимой записью.');const originalIds=db.prepare('SELECT sv.service_id FROM booking_services bs JOIN service_versions sv ON sv.id=bs.service_version_id WHERE bs.booking_id=? ORDER BY sv.service_id').all(excludeBookingId).map(x=>x.service_id),requestedIds=[...ids].sort((a,b)=>a-b);if(JSON.stringify(originalIds)!==JSON.stringify(requestedIds))throw new HttpError(400,'Услуги не совпадают с переносимой записью.')}return json(res,200,{date,timezone:settings().timezone,available:availability(masterId,date,rows,excludeBookingId)})}
@@ -184,8 +192,45 @@ async function route(req,res){const url=new URL(req.url,'http://localhost'),path
  if(/^\/api\/bookings\/[^/]+(?:\/(?:reschedule|cancel))?$/.test(path)||/^\/api\/admin\/(?:bookings|services|masters)\/[^/]+$/.test(path)||/^\/api\/admin\/schedule\/blocks\/[^/]+$/.test(path))throw new HttpError(400,'Некорректный идентификатор ресурса.');
  throw new HttpError(404,'Эндпоинт не найден.');
 }
-const webRoot=join(import.meta.dirname,'../public');
-const server=createServer(async(req,res)=>{try{if(!new URL(req.url,'http://localhost').pathname.startsWith('/api/')){const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);const relative=pathname==='/'?'index.html':normalize(pathname).replace(/^[/\\]+/,'');if(relative.includes('..'))throw new HttpError(404,'Страница не найдена.');let data;try{data=readFileSync(join(webRoot,relative))}catch{throw new HttpError(404,'Страница не найдена.')}const type=extname(relative)==='.html'?'text/html; charset=utf-8':extname(relative)==='.js'?'text/javascript; charset=utf-8':extname(relative)==='.css'?'text/css; charset=utf-8':'application/octet-stream';res.writeHead(200,{'content-type':type,'cache-control':'no-store'});res.end(data);return}await route(req,res)}catch(e){const mapped=safeError(e);json(res,mapped.status,{error:mapped.message,...mapped.data});if(mapped.status===500)console.error(e)}});
-server.requestTimeout = 30_000;
+const webRoot=join(import.meta.dirname,'../../web');
+const legacyRoot=join(import.meta.dirname,'../public');
+const adminPages = new Map([
+  ['/admin', 'admin/records.html'], ['/admin/', 'admin/records.html'],
+  ['/admin/records', 'admin/records.html'], ['/admin/records.html', 'admin/records.html'],
+  ['/admin/services', 'admin/services.html'], ['/admin/services.html', 'admin/services.html'],
+  ['/admin/masters', 'admin/masters.html'], ['/admin/masters.html', 'admin/masters.html'],
+]);
+const server=createServer(async(req,res)=>{
+  try {
+    const url=new URL(req.url,'http://localhost');
+    if(url.pathname.startsWith('/api/')) return await route(req,res);
+    const pathname=decodeURIComponent(url.pathname);
+    if(pathname.split(/[/\\]/).some(part => /[. ]$/.test(part) || part.includes(':'))) throw new HttpError(404,'Страница не найдена.');
+    const relative=normalize(pathname).replace(/^[/\\]+/,'');
+    if(relative.includes('..')) throw new HttpError(404,'Страница не найдена.');
+    const normalizedPath='/'+relative.replace(/\\/g,'/');
+    const isAdmin=normalizedPath.toLowerCase()==='/admin' || normalizedPath.toLowerCase().startsWith('/admin/');
+    if(isAdmin) {
+      try { requireRole(readToken(req,true),'admin','Этот раздел только для администраторов'); }
+      catch(error) {
+        if(error instanceof HttpError && (error.status===401 || error.status===403)) {
+          const denied=readFileSync(join(webRoot,error.status===403?'admin-denied.html':'admin-login-required.html'));
+          res.writeHead(error.status,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}); return res.end(denied);
+        }
+        throw error;
+      }
+      const page=adminPages.get(normalizedPath.toLowerCase());
+      if(!page) throw new HttpError(404,'Страница не найдена.');
+      const data=readFileSync(join(webRoot,page));
+      res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}); return res.end(data);
+    }
+    const file=pathname==='/' ? 'index.html' : relative;
+    let data;
+    try { data=readFileSync(join(pathname==='/'?legacyRoot:webRoot,file)); }
+    catch { try { data=readFileSync(join(legacyRoot,file)); } catch { throw new HttpError(404,'Страница не найдена.'); } }
+    const type=extname(file)==='.html'?'text/html; charset=utf-8':extname(file)==='.js'?'text/javascript; charset=utf-8':extname(file)==='.css'?'text/css; charset=utf-8':'application/octet-stream';
+    res.writeHead(200,{'content-type':type,'cache-control':'no-store'}); res.end(data);
+  } catch(e) {const mapped=safeError(e);json(res,mapped.status,{error:mapped.message,...mapped.data});if(mapped.status===500)console.error(e)}
+});
 server.listen(port,()=>console.log(`Booking API listening on http://localhost:${port}`));
 setInterval(cleanHolds,30000).unref();

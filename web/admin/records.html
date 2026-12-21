@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Записи — Ноготочки</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-inner">
+    <a class="brand" href="/landing-nogotochki.html"><span class="brand-mark" aria-hidden="true">н.</span><span>Ноготочки <small>рабочее место</small></span></a>
+    <div class="account"><span>Администратор</span><button id="logout" type="button">Выйти</button></div>
+  </div></header>
+  <main class="wrap">
+    <p class="eyebrow">Рабочее место · администратор</p>
+    <h1>Записи салона</h1>
+    <nav class="menu" aria-label="Разделы администратора"><a href="/admin/records" aria-current="page">Записи</a><a href="/admin/services">Услуги</a><a href="/admin/masters">Мастера</a></nav>
+    <p id="status" class="status" role="alert" hidden></p>
+    <section class="panel" aria-labelledby="section-title" data-auth-content hidden>
+      <h2 id="section-title">Записи</h2>
+      <p>Раздел пока не заполнен.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -72,6 +72,11 @@ function renderProfile(root, user) {
       }
     }
   });
+  if (user.roles?.includes('admin')) {
+    const adminLink = make('a', 'client-header-button client-header-button-secondary', 'Администратор');
+    adminLink.href = '/admin';
+    right.append(adminLink);
+  }
   right.append(profile, logout);
 }
 
