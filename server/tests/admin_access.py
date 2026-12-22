@@ -70,6 +70,38 @@ def main():
             for path in ['/api/admin/bookings', '/api/admin/services', '/api/admin/masters']:
                 assert request(port, 'GET', path, headers={'Authorization': 'Bearer '+client})[0] == 403
                 assert request(port, 'GET', path, headers={'Authorization': 'Bearer '+admin})[0] == 200
+            auth = {'Authorization': 'Bearer '+admin}
+            service = {'name':'Маникюр', 'category':'manicure', 'durationMinutes':60, 'priceMinor':10000}
+            assert request(port, 'POST', '/api/admin/services', {**service, 'priceMinor':0}, auth)[0] == 400
+            status, _, body = request(port, 'POST', '/api/admin/services', service, auth)
+            assert status == 201, body
+            sid = json.loads(body)['id']
+            status, _, body = request(port, 'POST', '/api/admin/masters', {'firstName':'Мастер', 'lastName':'Тест', 'specialization':'Маникюр', 'serviceIds':[sid]}, auth)
+            assert status == 201, body
+            mid = json.loads(body)['id']
+            assert len(json.loads(request(port, 'GET', '/api/masters?serviceId='+str(sid))[2])['masters']) == 1
+            db = sqlite3.connect(db_path)
+            person = db.execute("SELECT person_id FROM users WHERE email='client@example.test'").fetchone()[0]
+            version = db.execute('SELECT id FROM service_versions WHERE service_id=?', (sid,)).fetchone()[0]
+            stamp = '2030-01-01T10:00:00Z'
+            db.execute("INSERT INTO bookings(public_code,client_person_id,master_id,starts_at,ends_at,status,created_at,updated_at) VALUES('TEST',?,?,?,'2030-01-01T11:00:00Z','confirmed',?,?)", (person,mid,stamp,stamp,stamp))
+            bid = db.execute("SELECT id FROM bookings WHERE public_code='TEST'").fetchone()[0]
+            db.execute('INSERT INTO booking_services(booking_id,service_version_id,position) VALUES(?,?,1)', (bid,version))
+            db.commit(); db.close()
+            assert request(port, 'PATCH', '/api/admin/services/'+str(sid), {**service, 'priceMinor':20000, 'durationMinutes':90, 'isActive':True}, auth)[0] == 200
+            status, _, body = request(port, 'GET', '/api/admin/bookings', headers=auth)
+            booking = json.loads(body)['bookings'][0]
+            assert booking['totalPriceMinor'] == 10000 and booking['totalDurationMinutes'] == 60
+            status, _, body = request(port, 'DELETE', '/api/admin/services/'+str(sid), headers=auth)
+            assert status == 200 and not json.loads(body)['deleted']
+            assert not json.loads(request(port, 'GET', '/api/services')[2])['services']
+            assert json.loads(request(port, 'GET', '/api/admin/bookings', headers=auth)[2])['bookings'][0]['totalPriceMinor'] == 10000
+            status, _, body = request(port, 'DELETE', '/api/admin/masters/'+str(mid), headers=auth)
+            assert status == 200 and not json.loads(body)['deleted']
+            assert not json.loads(request(port, 'GET', '/api/masters')[2])['masters']
+            status, _, body = request(port, 'POST', '/api/admin/services', service, auth)
+            unused = json.loads(body)['id']
+            assert json.loads(request(port, 'DELETE', '/api/admin/services/'+str(unused), headers=auth)[2])['deleted']
             status, _, body = request(port, 'GET', '/api/me', headers={'Authorization':'Bearer '+admin})
             assert status == 200 and set(json.loads(body)['user']['roles']) == {'admin', 'client'}
             assert request(port, 'POST', '/api/auth/logout', {}, {'Authorization':'Bearer '+admin})[0] == 200

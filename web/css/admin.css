@@ -22,3 +22,20 @@ h2 { margin: 0; color: var(--color-heading); font-size: var(--font-size-heading-
 .status { color: var(--color-error); }
 a:focus-visible, button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 [hidden] { display: none !important; }
+
+.catalog-card { padding: var(--spacing-4); margin-top: var(--spacing-4); background: var(--color-background); border-radius: var(--radius-card); }
+.catalog-card h3 { margin: 0; color: var(--color-heading); font-size: var(--font-size-heading-3); }
+.catalog-card p { margin: var(--spacing-2) 0; }
+.catalog-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-2); margin-top: var(--spacing-4); }
+.catalog-active { color: var(--color-success) !important; }
+.catalog-inactive { color: var(--color-error) !important; }
+dialog { border: 0; border-radius: var(--radius-panel); padding: var(--spacing-6); background: var(--color-white); color: var(--color-text); font: inherit; max-width: 100%; }
+.catalog-field { display: grid; gap: var(--spacing-1); margin-top: var(--spacing-3); }
+.catalog-field input, .catalog-field select { font: inherit; padding: var(--spacing-2); border: 0; box-shadow: var(--shadow-subtle); background: var(--color-background); color: var(--color-text); }
+.catalog-check { display: block; margin-top: var(--spacing-2); }
+fieldset { margin-top: var(--spacing-4); border: 0; padding: 0; }
+
+.notice-dialog { box-shadow: var(--shadow-raised); }
+.notice-dialog p { margin: var(--spacing-4) 0 0; color: var(--color-text-secondary); }
+.notice-dialog .notice-dialog-ok { background: var(--color-button); color: var(--color-white); font-weight: var(--font-weight-bold); }
+.notice-dialog .notice-dialog-ok:hover { background: var(--color-button-hover); }

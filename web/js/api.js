@@ -124,3 +124,10 @@ export const cancelBooking = (id) => apiRequest(`/bookings/${encodeURIComponent(
 export const rescheduleBooking = (id, startsAt) => apiRequest(`/bookings/${encodeURIComponent(id)}/reschedule`, { method: 'POST', body: { startsAt } });
 export const login = (body) => apiRequest('/auth/login', { method: 'POST', body, auth: false });
 export const register = (body) => apiRequest('/auth/register', { method: 'POST', body, auth: false });
+
+export const adminServices = () => apiRequest('/admin/services');
+export const adminMasters = () => apiRequest('/admin/masters');
+export const saveAdminService = (id, body) => apiRequest(id ? `/admin/services/${id}` : '/admin/services', { method: id ? 'PATCH' : 'POST', body });
+export const saveAdminMaster = (id, body) => apiRequest(id ? `/admin/masters/${id}` : '/admin/masters', { method: id ? 'PATCH' : 'POST', body });
+export const deleteAdminService = (id) => apiRequest(`/admin/services/${id}`, { method: 'DELETE' });
+export const deleteAdminMaster = (id) => apiRequest(`/admin/masters/${id}`, { method: 'DELETE' });

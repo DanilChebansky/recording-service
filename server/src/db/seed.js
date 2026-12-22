@@ -208,11 +208,14 @@ function ensureService(database, fixture) {
     serviceId = existing.service_id;
     versionId = existing.version_id;
     database.prepare('UPDATE services SET is_active = 1, updated_at = ? WHERE id = ?').run(now, serviceId);
-    database.prepare(`
-      UPDATE service_versions
-      SET description = ?, duration_minutes = ?, price_minor = ?
-      WHERE id = ?
-    `).run(fixture.description, fixture.duration, fixture.price, versionId);
+    const version = database.prepare('SELECT description, duration_minutes, price_minor FROM service_versions WHERE id = ?').get(versionId);
+    if (version.description !== fixture.description || version.duration_minutes !== fixture.duration || version.price_minor !== fixture.price) {
+      const next = database.prepare('SELECT max(version_no) + 1 AS n FROM service_versions WHERE service_id = ?').get(serviceId).n;
+      versionId = Number(database.prepare(`INSERT INTO service_versions
+        (service_id, version_no, name, description, duration_minutes, price_minor, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`)
+        .run(serviceId, next, fixture.name, fixture.description, fixture.duration, fixture.price, now).lastInsertRowid);
+    }
   } else {
     const serviceResult = database.prepare(`
       INSERT INTO services (category, is_active, created_at, updated_at)
