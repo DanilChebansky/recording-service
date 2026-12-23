@@ -9,7 +9,11 @@ export function element(tag, className = '', text) {
   return node;
 }
 
-export function bookingStatus(booking) { return statusNames[booking.status] || booking.status; }
+export function bookingStatus(booking) {
+  if (booking.status === 'cancelled' && booking.cancelledByRole === 'client') return 'Отменена клиентом';
+  if (booking.status === 'cancelled' && booking.cancelledByRole === 'admin') return 'Отменена администратором';
+  return statusNames[booking.status] || booking.status;
+}
 export function isUpcoming(booking) {
   return ['pending', 'confirmed'].includes(booking.status) && Date.parse(booking.starts_at) > Date.now();
 }

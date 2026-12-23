@@ -1,10 +1,12 @@
-import { clearBearerToken, getBearerToken, getBookings } from './api.js';
+import { clearBearerToken, getBearerToken, getBookings, getNotifications, markNotificationRead } from './api.js';
 import { bookingStatus, cancelUrl, detailUrl, deviceTimezone, element, isUpcoming, masterName, rescheduleUrl, serviceNames, visitDate, visitTime } from './client-booking.js';
 import { formatMoney } from './booking-format.js';
 
 const $ = (selector) => document.querySelector(selector);
 const status = $('#account-status');
-const tabs = [$('#tab-active'), $('#tab-history')];
+const tabs = [$('#tab-active'), $('#tab-history'), $('#tab-notifications')];
+const panels = [$('#active-panel'), $('#history-panel'), $('#notifications-panel')];
+let notifications = [];
 let bookings = [];
 
 function showStatus(message, error = false) {
@@ -18,8 +20,8 @@ function selectTab(index, focus = false) {
     tab.setAttribute('aria-selected', String(i === index));
     tab.tabIndex = i === index ? 0 : -1;
   });
-  $('#active-panel').hidden = index !== 0;
-  $('#history-panel').hidden = index !== 1;
+  panels.forEach((panel, i) => { panel.hidden = i !== index; });
+  $('#timezone-note').hidden = index === 2;
   if (focus) tabs[index].focus();
 }
 
@@ -28,7 +30,7 @@ tabs.forEach((tab, index) => {
   tab.addEventListener('keydown', (event) => {
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
       event.preventDefault();
-      selectTab(event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index, true);
+      selectTab(event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length, true);
     }
   });
 });
@@ -101,7 +103,56 @@ async function load() {
   }
 }
 
-window.addEventListener('client-auth-changed', (event) => { if (!event.detail?.authenticated) load(); });
+function renderNotifications(unreadCount) {
+  const count = $('#notifications-count');
+  count.textContent = String(unreadCount);
+  count.hidden = false;
+  count.setAttribute('aria-label', `Непрочитанных уведомлений: ${unreadCount}`);
+  const list = $('#notifications-list');
+  list.replaceChildren();
+  if (!notifications.length) { $('#notifications-status').textContent = 'Уведомлений пока нет.'; return; }
+  $('#notifications-status').textContent = '';
+  for (const note of notifications) {
+    const item = element('article', `notification-item${note.readAt ? '' : ' unread'}`);
+    item.append(element('strong', '', note.title), element('p', '', note.message));
+    const time = element('time', 'notification-time', new Intl.DateTimeFormat('ru-RU', {dateStyle:'medium',timeStyle:'short'}).format(new Date(note.createdAt)));
+    time.dateTime = note.createdAt;
+    item.append(time);
+    const actions = element('div', 'client-actions');
+    if (note.bookingId) actions.append(link('Открыть запись', detailUrl(note.bookingId)));
+    if (!note.readAt) {
+      const button = element('button', 'btn btn-secondary', 'Отметить прочитанным');
+      button.type = 'button';
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        try { await markNotificationRead(note.id); await loadNotifications(); }
+        catch (error) { $('#notifications-status').textContent = error.message; button.disabled = false; }
+      });
+      actions.append(button);
+    }
+    item.append(actions);
+    list.append(item);
+  }
+}
+async function loadNotifications() {
+  if (!getBearerToken()) return;
+  $('#notifications-status').textContent = 'Загружаем уведомления…';
+  $('#notifications-retry').hidden = true;
+  try {
+    const result = await getNotifications();
+    notifications = result.notifications || [];
+    renderNotifications(result.unreadCount);
+  } catch (error) {
+    $('#notifications-status').textContent = error.message;
+    $('#notifications-retry').hidden = false;
+    $('#notifications-count').hidden = true;
+  }
+}
+$('#notifications-retry').addEventListener('click', loadNotifications);
+window.addEventListener('client-auth-changed', (event) => { if (!event.detail?.authenticated) { notifications = []; $('#notifications-list').replaceChildren(); $('#notifications-count').hidden = true; load(); } });
 $('#retry-bookings').addEventListener('click', load);
-if (new URLSearchParams(location.search).get('tab') === 'history') selectTab(1);
+const initialTab = new URLSearchParams(location.search).get('tab');
+if (initialTab === 'history') selectTab(1);
+if (initialTab === 'notifications') selectTab(2);
 load();
+loadNotifications();

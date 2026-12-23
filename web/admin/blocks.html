@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Блокировки — Ноготочки</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/admin.js"></script>
+  <script type="module" src="/js/admin-blocks.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-inner">
+    <a class="brand" href="/landing-nogotochki.html"><span class="brand-mark" aria-hidden="true">н.</span><span>Ноготочки <small>рабочее место</small></span></a>
+    <div class="account"><span>Администратор</span><button id="logout" type="button">Выйти</button></div>
+  </div></header>
+  <main class="wrap">
+    <p class="eyebrow">Рабочее место · администратор</p>
+    <h1>Блокировки времени</h1>
+    <nav class="menu" aria-label="Разделы администратора"><a href="/admin/records">Записи</a><a href="/admin/blocks" aria-current="page">Блокировки</a><a href="/admin/services">Услуги</a><a href="/admin/masters">Мастера</a></nav>
+    <p id="status" class="status" role="alert" hidden></p>
+    <section class="panel" aria-labelledby="blocks-heading" data-auth-content hidden>
+      <h2 id="blocks-heading">Блокировки на день</h2>
+      <div class="catalog-actions"><button id="blocks-prev" type="button" aria-label="Предыдущий день">←</button><label>Дата <input id="blocks-date" type="date"></label><button id="blocks-next" type="button" aria-label="Следующий день">→</button></div>
+      <p id="blocks-zone"></p>
+      <div class="catalog-actions"><button type="button" id="blocks-create" class="blocks-primary">Создать новую блокировку</button></div>
+      <p id="blocks-message" role="status" aria-live="polite"></p>
+      <div id="blocks-list"></div>
+    </section>
+  </main>
+  <dialog id="blocks-editor" aria-labelledby="blocks-editor-title">
+    <form id="blocks-form">
+      <h2 id="blocks-editor-title">Создать блокировку</h2>
+      <label class="catalog-field"><span>Мастер</span><select name="masterId" id="blocks-master" required></select></label>
+      <label class="catalog-field"><span>Причина</span><select name="kind" required><option value="break">Перерыв</option><option value="time_off">Выходной или отпуск</option><option value="other">Другое</option></select></label>
+      <label class="catalog-field"><span>Дата начала</span><input name="startDate" type="date" required></label>
+      <label class="catalog-field"><span>Время начала</span><input name="startTime" type="time" required></label>
+      <label class="catalog-field"><span>Дата окончания</span><input name="endDate" type="date" required></label>
+      <label class="catalog-field"><span>Время окончания</span><input name="endTime" type="time" required></label>
+      <label class="catalog-field"><span>Комментарий администратора</span><input name="note" type="text" maxlength="500"></label>
+      <p id="blocks-error" class="status" role="alert"></p>
+      <div class="catalog-actions"><button type="button" id="blocks-cancel">Отмена</button><button type="submit" class="blocks-primary">Сохранить</button></div>
+    </form>
+  </dialog>
+  <dialog id="blocks-confirm" class="notice-dialog" aria-labelledby="blocks-confirm-title" aria-describedby="blocks-confirm-text">
+    <h2 id="blocks-confirm-title">Удалить блокировку?</h2>
+    <p id="blocks-confirm-text">Время снова станет доступно для записи, если нет других ограничений.</p>
+    <p id="blocks-delete-error" class="status" role="alert"></p>
+    <div class="catalog-actions"><button type="button" id="blocks-keep">Отмена</button><button type="button" id="blocks-delete" class="blocks-primary">Удалить</button></div>
+  </dialog>
+</body>
+</html>

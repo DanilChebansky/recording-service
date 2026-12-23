@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/css/admin.css">
   <script type="module" src="/js/admin.js"></script>
+  <script type="module" src="/js/admin-records.js"></script>
 </head>
 <body>
   <header class="topbar"><div class="wrap topbar-inner">
@@ -16,11 +17,13 @@
   <main class="wrap">
     <p class="eyebrow">Рабочее место · администратор</p>
     <h1>Записи салона</h1>
-    <nav class="menu" aria-label="Разделы администратора"><a href="/admin/records" aria-current="page">Записи</a><a href="/admin/services">Услуги</a><a href="/admin/masters">Мастера</a></nav>
+    <nav class="menu" aria-label="Разделы администратора"><a href="/admin/records" aria-current="page">Записи</a><a href="/admin/blocks">Блокировки</a><a href="/admin/services">Услуги</a><a href="/admin/masters">Мастера</a></nav>
     <p id="status" class="status" role="alert" hidden></p>
     <section class="panel" aria-labelledby="section-title" data-auth-content hidden>
       <h2 id="section-title">Записи</h2>
-      <p>Раздел пока не заполнен.</p>
+      <div class="catalog-actions"><button id="previous-day" type="button">←</button><label>Дата <input id="record-date" type="date"></label><button id="next-day" type="button">→</button><label>Мастер <select id="record-master"><option value="">Все мастера</option></select></label></div>
+      <p id="record-zone"></p><div class="catalog-actions"><button id="record-create" type="button">Создать запись</button></div><p id="record-message" role="status"></p><div id="record-list"></div>
+      <dialog id="record-dialog" aria-labelledby="record-dialog-title"><form id="record-form"><h2 id="record-dialog-title"></h2><div id="record-fields"></div><p id="record-error" role="alert" class="status"></p><div class="catalog-actions"><button id="record-close" type="button">Отмена</button><button type="submit">Сохранить</button></div></form></dialog>
     </section>
   </main>
 </body>

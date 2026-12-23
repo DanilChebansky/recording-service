@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import tempfile
 import time
+from datetime import datetime, timedelta, timezone
 
 ROOT = Path(__file__).resolve().parents[2]
 PASSWORD = 'Test-password-12345'
@@ -88,14 +89,77 @@ def main():
             bid = db.execute("SELECT id FROM bookings WHERE public_code='TEST'").fetchone()[0]
             db.execute('INSERT INTO booking_services(booking_id,service_version_id,position) VALUES(?,?,1)', (bid,version))
             db.commit(); db.close()
+            db = sqlite3.connect(db_path)
+            db.execute("INSERT INTO salon_settings(id,name,timezone,slot_step_minutes,created_at,updated_at) VALUES(1,'Test','UTC',15,?,?)",(stamp,stamp))
+            db.execute("INSERT INTO master_working_intervals(master_id,weekday,start_time,end_time,valid_from,created_at,updated_at) VALUES(?,1,'09:00','18:00','2020-01-01',?,?)",(mid,stamp,stamp))
+            db.commit(); db.close()
+            db = sqlite3.connect(db_path)
+            current_time = datetime.now(timezone.utc)
+            iso = lambda t: t.strftime('%Y-%m-%dT%H:%M:%SZ')
+            for code, begin, end in [
+                ('STARTED', current_time - timedelta(minutes=5), current_time + timedelta(minutes=55)),
+                ('FINISHED', current_time - timedelta(days=1, hours=1), current_time - timedelta(days=1)),
+            ]:
+                db.execute("INSERT INTO bookings(public_code,client_person_id,master_id,starts_at,ends_at,status,created_at,updated_at) VALUES(?,?,?,?,?,'confirmed',?,?)", (code,person,mid,iso(begin),iso(end),stamp,stamp))
+                old_id = db.execute('SELECT id FROM bookings WHERE public_code=?',(code,)).fetchone()[0]
+                db.execute('INSERT INTO booking_services(booking_id,service_version_id,position) VALUES(?,?,1)',(old_id,version))
+            db.commit()
+            ids = [row[0] for row in db.execute("SELECT id FROM bookings WHERE public_code IN ('STARTED','FINISHED')")]
+            db.close()
+            for old_id in ids:
+                assert request(port,'POST',f'/api/admin/bookings/{old_id}/cancel',{'reason':'Тест'},auth)[0] == 409
+                assert request(port,'PATCH',f'/api/admin/bookings/{old_id}',{'startsAt':'2030-01-01T16:00:00Z'},auth)[0] == 409
+            db = sqlite3.connect(db_path)
+            assert db.execute("SELECT count(*) FROM bookings WHERE public_code IN ('STARTED','FINISHED') AND status='confirmed'").fetchone()[0] == 2
+            assert db.execute("SELECT count(*) FROM booking_reschedules WHERE booking_id IN (SELECT id FROM bookings WHERE public_code IN ('STARTED','FINISHED'))").fetchone()[0] == 0
+            db.close()
+            create = {'masterId':mid,'clientPersonId':person,'startsAt':stamp,'serviceIds':[sid]}
+            status, _, body = request(port,'POST','/api/admin/bookings',create,auth)
+            assert status == 409 and json.loads(body)['overlap'], body
+            assert request(port,'POST','/api/admin/bookings',{**create,'intentionalOverlap':True},{'Authorization':'Bearer '+client})[0] == 403
+            status, _, body = request(port,'POST','/api/admin/bookings',{**create,'intentionalOverlap':True},auth)
+            assert status == 201, body
+            second = json.loads(body)['booking']['id']
+            assert request(port,'POST','/api/bookings/'+str(bid)+'/reschedule',{'startsAt':'2030-01-01T12:10:00Z'},{'Authorization':'Bearer '+client})[0] == 409
+            status, _, body = request(port,'PATCH','/api/admin/bookings/'+str(bid),{'startsAt':'2030-01-01T12:10:00Z'},auth)
+            assert status == 200 and json.loads(body)['booking']['id'] == bid, body
+            db=sqlite3.connect(db_path)
+            assert db.execute('SELECT from_starts_at,to_starts_at,changed_by_user_id FROM booking_reschedules WHERE booking_id=?',(bid,)).fetchone()[:2] == (stamp,'2030-01-01T12:10:00Z')
+            assert db.execute("SELECT count(*) FROM notifications WHERE booking_id=? AND type='booking_changed'",(bid,)).fetchone()[0] == 1
+            db.close()
+            status, _, body=request(port,'POST','/api/admin/bookings/'+str(second)+'/cancel',{'reason':'Изменились планы'},auth)
+            assert status == 200 and json.loads(body)['booking']['status']=='cancelled' and json.loads(body)['booking']['cancelledByRole']=='admin', body
+            db=sqlite3.connect(db_path)
+            assert db.execute('SELECT cancel_reason,cancelled_by_user_id FROM bookings WHERE id=?',(second,)).fetchone()[0]=='Изменились планы'
+            db.close()
+            client_bookings=json.loads(request(port,'GET','/api/bookings',headers={'Authorization':'Bearer '+client})[2])['bookings']
+            assert any(x['id']==second and x['status']=='cancelled' and x['cancelledByRole']=='admin' for x in client_bookings)
+            block={'masterId':mid,'startsAt':'2030-01-01T14:00:00Z','endsAt':'2030-01-01T15:00:00Z','kind':'break'}
+            assert request(port,'POST','/api/admin/schedule/blocks',block,auth)[0]==201
+            available=json.loads(request(port,'GET',f'/api/availability?masterId={mid}&date=2030-01-01&serviceId={sid}')[2])['available']
+            times=[x['startsAt'] for x in available]
+            assert stamp in times and '2030-01-01T14:00:00Z' not in times
+            off_grid = {**create, 'startsAt':'2030-01-01T16:10:00Z'}
+            status, _, body = request(port,'POST','/api/admin/bookings',off_grid,auth)
+            assert status == 201 and json.loads(body)['booking']['starts_at'] == off_grid['startsAt'], body
+            assert request(port,'POST','/api/admin/bookings',{**create,'startsAt':'2030-01-01T16:20:00Z'},auth)[0] == 409
+            assert request(port,'POST','/api/admin/bookings',{**create,'startsAt':'2030-01-01T14:10:00Z'},auth)[0] == 409
+            assert request(port,'POST','/api/admin/bookings',{**create,'startsAt':'2030-01-01T17:10:00Z'},auth)[0] == 409
+            off_grid_id = json.loads(body)['booking']['id']
+            status, _, result = request(port,'POST',f'/api/bookings/{off_grid_id}/cancel',{}, {'Authorization':'Bearer '+client})
+            assert status == 200 and json.loads(result)['booking']['cancelledByRole']=='client', result
+            admin_bookings = json.loads(request(port,'GET','/api/admin/bookings',headers=auth)[2])['bookings']
+            assert next(x for x in admin_bookings if x['id']==off_grid_id)['cancelledByRole']=='client'
+
+
             assert request(port, 'PATCH', '/api/admin/services/'+str(sid), {**service, 'priceMinor':20000, 'durationMinutes':90, 'isActive':True}, auth)[0] == 200
             status, _, body = request(port, 'GET', '/api/admin/bookings', headers=auth)
-            booking = json.loads(body)['bookings'][0]
+            booking = next(x for x in json.loads(body)['bookings'] if x['id']==bid)
             assert booking['totalPriceMinor'] == 10000 and booking['totalDurationMinutes'] == 60
             status, _, body = request(port, 'DELETE', '/api/admin/services/'+str(sid), headers=auth)
             assert status == 200 and not json.loads(body)['deleted']
             assert not json.loads(request(port, 'GET', '/api/services')[2])['services']
-            assert json.loads(request(port, 'GET', '/api/admin/bookings', headers=auth)[2])['bookings'][0]['totalPriceMinor'] == 10000
+            assert next(x for x in json.loads(request(port, 'GET', '/api/admin/bookings', headers=auth)[2])['bookings'] if x['id']==bid)['totalPriceMinor'] == 10000
             status, _, body = request(port, 'DELETE', '/api/admin/masters/'+str(mid), headers=auth)
             assert status == 200 and not json.loads(body)['deleted']
             assert not json.loads(request(port, 'GET', '/api/masters')[2])['masters']

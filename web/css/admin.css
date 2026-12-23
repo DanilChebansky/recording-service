@@ -39,3 +39,10 @@ fieldset { margin-top: var(--spacing-4); border: 0; padding: 0; }
 .notice-dialog p { margin: var(--spacing-4) 0 0; color: var(--color-text-secondary); }
 .notice-dialog .notice-dialog-ok { background: var(--color-button); color: var(--color-white); font-weight: var(--font-weight-bold); }
 .notice-dialog .notice-dialog-ok:hover { background: var(--color-button-hover); }
+
+.blocks-primary { background: var(--color-button); color: var(--color-white); font-weight: var(--font-weight-bold); }
+.blocks-primary:hover { background: var(--color-button-hover); }
+
+.record-service-unavailable { color: var(--color-text-muted); }
+.record-service-hint { color: var(--color-text-secondary); font-size: var(--font-size-secondary); }
+.record-service-total { color: var(--color-heading); font-weight: var(--font-weight-bold); }

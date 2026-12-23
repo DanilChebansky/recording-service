@@ -1,4 +1,4 @@
-import { apiRequest, clearBearerToken, getBearerToken } from './api.js';
+import { apiRequest, clearBearerToken, getBearerToken, getUnreadNotificationCount } from './api.js';
 
 const roots = [...document.querySelectorAll('#client-header-root, [data-client-header]')];
 
@@ -77,8 +77,27 @@ function renderProfile(root, user) {
     adminLink.href = '/admin';
     right.append(adminLink);
   }
+  if (document.querySelector('#tab-notifications')) {
+    const notifications = make('a', 'client-header-button client-header-notifications');
+    notifications.href = 'client-account.html?tab=notifications';
+    notifications.setAttribute('data-auth-content', '');
+    notifications.hidden = true;
+    right.append(notifications);
+    updateNotificationCount(notifications, getUnreadNotificationCount());
+  }
   right.append(profile, logout);
 }
+
+function updateNotificationCount(link, count) {
+  link.hidden = !Number.isInteger(count);
+  if (!link.hidden) {
+    link.textContent = `Уведомления: ${count}`;
+    link.setAttribute('aria-label', `Уведомления, непрочитанных: ${count}`);
+  }
+}
+window.addEventListener('notifications-count-changed', (event) => {
+  document.querySelectorAll('.client-header-notifications').forEach(link => updateNotificationCount(link, event.detail?.count));
+});
 
 function clearHeaderFeedback(right) {
   right.querySelector('.client-header-feedback')?.remove();

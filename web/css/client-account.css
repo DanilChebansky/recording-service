@@ -10,7 +10,7 @@
 .account-panel-heading .btn { width: auto; min-height: 44px; margin: 0; }
 .account-status, .timezone-note { color: var(--color-text-secondary); font-size: var(--font-size-secondary); }
 .account-status.error, .cancel-error { color: var(--color-error); }
-.account-tabs { display: flex; gap: var(--spacing-2); border-bottom: 1px solid var(--color-border); margin-bottom: var(--spacing-4); }
+.account-tabs { display: flex; flex-wrap: wrap; gap: var(--spacing-2); border-bottom: 1px solid var(--color-border); margin-bottom: var(--spacing-4); }
 .account-tabs button { border: 0; border-bottom: 2px solid var(--color-transparent); background: var(--color-transparent); color: var(--color-text-secondary); padding: var(--spacing-3); font-size: var(--font-size-secondary); font-weight: var(--font-weight-bold); }
 .account-tabs button[aria-selected="true"] { border-color: var(--color-button); color: var(--color-button); }
 .booking-list { display: grid; gap: var(--spacing-3); }
@@ -60,3 +60,11 @@
   .booking-card-head { flex-direction: column; }
   .booking-facts, .detail-facts { grid-template-columns: 1fr; }
 }
+
+.notification-count { display: inline-block; padding: var(--spacing-1) var(--spacing-2); border-radius: var(--radius-panel); background: var(--color-selection); color: var(--color-heading); font-size: var(--font-size-caption); }
+.notification-item { overflow-wrap: anywhere; padding: var(--spacing-4); border-radius: var(--radius-card); background: var(--color-card); }
+.notification-item.unread { background: var(--color-selection); }
+.notification-item p { margin: var(--spacing-2) 0; }
+.notification-time { color: var(--color-text-secondary); font-size: var(--font-size-caption); }
+
+.notification-count[hidden] { display: none; }

@@ -2,6 +2,8 @@ const API_BASE = '/api';
 const TOKEN_KEY = 'bookingToken';
 const LOGOUT_KEY = 'nogotochki.auth.signed-out';
 let memoryToken = null;
+let unreadNotifications = null;
+export const getUnreadNotificationCount = () => unreadNotifications;
 
 export function getBearerToken() {
   try {
@@ -24,6 +26,8 @@ export function setBearerToken(token) {
 export function clearBearerToken({ broadcast = true } = {}) {
   const hadToken = Boolean(getBearerToken());
   memoryToken = null;
+  unreadNotifications = null;
+  window.dispatchEvent(new CustomEvent('notifications-count-changed', {detail: {count: null}}));
   try {
     sessionStorage.removeItem(TOKEN_KEY);
   } catch {
@@ -131,3 +135,32 @@ export const saveAdminService = (id, body) => apiRequest(id ? `/admin/services/$
 export const saveAdminMaster = (id, body) => apiRequest(id ? `/admin/masters/${id}` : '/admin/masters', { method: id ? 'PATCH' : 'POST', body });
 export const deleteAdminService = (id) => apiRequest(`/admin/services/${id}`, { method: 'DELETE' });
 export const deleteAdminMaster = (id) => apiRequest(`/admin/masters/${id}`, { method: 'DELETE' });
+
+export const adminBookings = () => apiRequest('/admin/bookings');
+export const adminClients = () => apiRequest('/admin/clients');
+export const adminSchedule = (date, masterId = null) => {
+  const query = new URLSearchParams({date});
+  if (masterId !== null) query.set('masterId', String(masterId));
+  return apiRequest(`/admin/schedule?${query}`);
+};
+export const adminLocalTime = (date,time) => apiRequest(`/admin/local-time?${new URLSearchParams({date,time})}`);
+export const adminCreateBooking = body => apiRequest('/admin/bookings',{method:'POST',body});
+export const adminMoveBooking = (id,startsAt) => apiRequest(`/admin/bookings/${id}`,{method:'PATCH',body:{startsAt}});
+export const adminCancelBooking = (id,reason) => apiRequest(`/admin/bookings/${id}/cancel`,{method:'POST',body:{reason}});
+export const adminBlockTime = body => apiRequest('/admin/schedule/blocks',{method:'POST',body});
+
+export const adminDeleteBlock = id => apiRequest(`/admin/schedule/blocks/${encodeURIComponent(id)}`, {method:'DELETE'});
+
+export const getNotifications = async () => {
+  try {
+    const result = await apiRequest('/notifications');
+    unreadNotifications = result.unreadCount;
+    window.dispatchEvent(new CustomEvent('notifications-count-changed', {detail: {count: unreadNotifications}}));
+    return result;
+  } catch (error) {
+    unreadNotifications = null;
+    window.dispatchEvent(new CustomEvent('notifications-count-changed', {detail: {count: null}}));
+    throw error;
+  }
+};
+export const markNotificationRead = id => apiRequest(`/notifications/${encodeURIComponent(id)}/read`, {method:'POST'});

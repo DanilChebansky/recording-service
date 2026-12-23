@@ -107,3 +107,5 @@
   .client-header-button,
   .client-header-logout { min-height: 36px; padding-inline: var(--spacing-2); }
 }
+
+.client-header-notifications[hidden] { display: none; }

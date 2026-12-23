@@ -22,9 +22,10 @@
       </div>
       <div id="account-status" class="account-status" role="status" aria-live="polite">Загружаем записи…</div>
       <div id="account-content" data-auth-content hidden>
-        <div class="account-tabs" role="tablist" aria-label="Разделы записей">
+        <div class="account-tabs" role="tablist" aria-label="Разделы личного кабинета">
           <button type="button" role="tab" id="tab-active" aria-controls="active-panel" aria-selected="true">Ближайшие записи</button>
           <button type="button" role="tab" id="tab-history" aria-controls="history-panel" aria-selected="false" tabindex="-1">История</button>
+          <button type="button" role="tab" id="tab-notifications" aria-controls="notifications-panel" aria-selected="false" tabindex="-1">Уведомления <span id="notifications-count" class="notification-count" hidden></span></button>
         </div>
         <section id="active-panel" role="tabpanel" aria-labelledby="tab-active">
           <div class="booking-list" id="active-list"></div>
@@ -33,6 +34,12 @@
         <section id="history-panel" role="tabpanel" aria-labelledby="tab-history" hidden>
           <div class="booking-list" id="history-list"></div>
           <div class="account-empty" id="history-empty" hidden><span class="empty-mark" aria-hidden="true">↺</span><h3>История пока пуста</h3><p>Здесь появятся прошедшие и отменённые записи.</p></div>
+        </section>
+        <section id="notifications-panel" role="tabpanel" aria-labelledby="tab-notifications" hidden>
+          <p>Сообщения доступны только в личном кабинете.</p>
+          <p id="notifications-status" role="status" aria-live="polite"></p>
+          <div class="booking-list" id="notifications-list"></div>
+          <button class="btn btn-secondary" id="notifications-retry" type="button" hidden>Повторить</button>
         </section>
         <p class="timezone-note" id="timezone-note"></p>
       </div>
