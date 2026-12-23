@@ -164,3 +164,6 @@ export const getNotifications = async () => {
   }
 };
 export const markNotificationRead = id => apiRequest(`/notifications/${encodeURIComponent(id)}/read`, {method:'POST'});
+
+export const loginYandex = () => apiRequest('/auth/yandex', { method: 'POST', body: {}, auth: false });
+export const recoveryInfo = (email) => apiRequest('/auth/recovery-info', { method: 'POST', body: { email }, auth: false });

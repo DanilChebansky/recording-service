@@ -8,9 +8,9 @@
 |---|---|---|---|---|
 | `landing-nogotochki.html` | Главная студии, преимущества, услуги, CTA записи, вход | Нет (контент статический) | Нет | `services.html` (записаться/услуги); `login.html` (войти); якоря `#services`, `#masters`, `#how`, `#contacts` |
 | `services.html` | Каталог услуг, описания, цены и длительность | `GET /api/services` | Нет | `master-selection.html`; назад на `landing-nogotochki.html` |
-| `login.html` | Вход по email и паролю | Нет | `POST /api/auth/login`; `POST /api/auth/logout` доступен после входа (кнопка выхода в прототипе отсутствует) | `password-recovery.html`; `registration.html`; после успеха — `client-account.html` (в прототипной карте сейчас лендинг) |
-| `registration.html` | Создание клиентского аккаунта | Нет | `POST /api/auth/register` | `login.html` (логический возврат после регистрации); прототип после успеха ведёт на `landing-nogotochki.html` |
-| `password-recovery.html` | Запрос письма для восстановления пароля | API для восстановления нет | Нет | `login.html`; `landing-nogotochki.html` |
+| `login.html` | Вход по email и паролю или через Яндекс (пока заглушка) | Нет | `POST /api/auth/yandex`; `POST /api/auth/login`; `POST /api/auth/logout` доступен после входа (кнопка выхода в прототипе отсутствует) | `password-recovery.html`; `registration.html`; после успеха — `client-account.html` (в прототипной карте сейчас лендинг) |
+| `registration.html` | Создание клиентского аккаунта или вход через Яндекс (пока заглушка) | Нет | `POST /api/auth/yandex`; `POST /api/auth/register` | `login.html` (логический возврат после регистрации); прототип после успеха ведёт на `landing-nogotochki.html` |
+| `password-recovery.html` | Подсказка о способе входа; отправка письма пока недоступна | Нет | `POST /api/auth/recovery-info` | `login.html`; `landing-nogotochki.html` |
 | `master-selection.html` | Выбор мастера, доступного для выбранных услуг | `GET /api/masters?serviceId=…` | Нет | `date-time.html`; назад в `services.html` |
 | `date-time.html` | Выбор даты и свободного времени для мастера и услуг | `GET /api/availability?masterId=…&date=…&serviceId=…` | `POST /api/holds` при выборе слота; `DELETE /api/holds/{holdToken}` при смене/отмене удержанного слота | `booking-review.html`; назад в `master-selection.html` или `services.html` |
 | `booking-review.html` | Проверка выбранных услуг, мастера, даты/времени и примечания | Данные услуг/мастера/слота приходят из предыдущих шагов; отдельного чтения нет | `POST /api/bookings` (подтверждение записи); при отмене удержания `DELETE /api/holds/{holdToken}` | `booking-created.html`; «изменить» ведёт в `services.html`, `master-selection.html` или `date-time.html`; при необходимости входа — `login.html` |
@@ -29,7 +29,7 @@
 
 | Находка | Решение | Почему |
 |---|---|---|
-| `password-recovery.html`: нет endpoint для отправки запроса восстановления | Убрать форму отправки из верстки и оставить только информационный текст | Без серверного действия экран не может запросить письмо; это нельзя реализовать на клиенте. |
+| `password-recovery.html`: отправка письма пока не реализована | Форма показывает подсказку для аккаунта Яндекса или предлагает обратиться в салон | Письмо не отправляется. |
 | `booking-created.html`: отдельного чтения записи по публичному коду нет | Данные экрана брать из ответа `POST /api/bookings` и передавать на экран результата | Ответ создания уже содержит созданную запись, поэтому отдельное чтение не требуется. |
 | Профиль клиента: прототип отсутствует | Данные уже есть в `GET /api/me`; изменения отправлять через `PATCH /api/me` | API предоставляет просмотр и редактирование профиля. |
 | Уведомления: прототип отсутствует | Данные уже есть в `GET /api/notifications`; отметку о прочтении отправлять в `POST /api/notifications/{id}/read` | API предоставляет список уведомлений и действие для каждого уведомления. |

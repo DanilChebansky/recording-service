@@ -1,5 +1,5 @@
 import { clearBearerToken, getCurrentClient, login, setBearerToken } from './api.js';
-import { bindPasswordToggles, bookingReturnLinks, clearFieldErrors, setBusy, setFieldError, showApiError } from './auth-common.js';
+import { bindPasswordToggles, bindYandexLogin, bookingReturnLinks, clearFieldErrors, setBusy, setFieldError, showApiError } from './auth-common.js';
 
 const form = document.querySelector('#login-form');
 const email = document.querySelector('#email');
@@ -11,6 +11,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 bindPasswordToggles();
 const returnToBooking = bookingReturnLinks();
+bindYandexLogin(returnToBooking);
 
 function validate() {
   let valid = true;

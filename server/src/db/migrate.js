@@ -27,17 +27,22 @@ try {
     if (alreadyApplied) continue;
 
     const sql = await readFile(resolve(migrationsDirectory, filename), 'utf8');
+    const rebuildUsers = filename === '007_external_login.sql';
+    if (rebuildUsers) database.exec('PRAGMA foreign_keys = OFF');
     database.exec('BEGIN IMMEDIATE');
     try {
       database.exec(sql);
       database
         .prepare('INSERT INTO schema_migrations (filename, applied_at) VALUES (?, ?)')
         .run(filename, new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'));
+      if (rebuildUsers && database.prepare('PRAGMA foreign_key_check').all().length) throw new Error('Foreign key check failed after users migration.');
       database.exec('COMMIT');
       console.log(`Applied migration: ${filename}`);
     } catch (error) {
       database.exec('ROLLBACK');
       throw error;
+    } finally {
+      if (rebuildUsers) database.exec('PRAGMA foreign_keys = ON');
     }
   }
 } finally {

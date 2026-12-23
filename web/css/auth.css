@@ -59,3 +59,6 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.btn-external { margin-top: var(--spacing-3); border-color: var(--color-border); background: var(--color-button-soft); color: var(--color-button); }
+.btn-external:hover:not(:disabled) { background: var(--color-background-muted); }

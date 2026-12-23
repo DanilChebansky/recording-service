@@ -12,6 +12,12 @@ const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString('base64url'));
 const port = Number(process.env.PORT ?? 3000);
 const tokenTtlMinutes = Number(process.env.AUTH_TOKEN_TTL_MINUTES ?? 480);
 if (!Number.isSafeInteger(tokenTtlMinutes) || tokenTtlMinutes < 5 || tokenTtlMinutes > 10_080) throw new Error('AUTH_TOKEN_TTL_MINUTES must be an integer from 5 to 10080.');
+// Replace this boundary with verified Yandex OAuth profile retrieval after deployment.
+async function getVerifiedYandexProfile(req) {
+  if (process.env.NODE_ENV === 'production' || process.env.YANDEX_AUTH_STUB !== 'true')
+    throw new HttpError(503, 'Вход через Яндекс пока недоступен.');
+  return {email:process.env.YANDEX_STUB_EMAIL, name:process.env.YANDEX_STUB_NAME, id:process.env.YANDEX_STUB_ID};
+}
 const rateLimits = new Map();
 const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 const cleanHolds = () => { const t = Date.now(); for (const [k, h] of holds) if (h.expires <= t) holds.delete(k); };
@@ -20,11 +26,11 @@ class HttpError extends Error { constructor(status, message, data={}) { super(me
 function requireValue(ok, message) { if (!ok) throw new HttpError(400, message); }
 function requireRole(user, role, message='Недостаточно прав.') { if (!user) throw new HttpError(401,'Требуется авторизация.'); if (!user.roles.includes(role)) throw new HttpError(403,message); }
 function tokenHash(token) { return createHash('sha256').update(token).digest('hex'); }
-function issueToken(userId) {
+function issueToken(userId, clientOnly=false) {
   const token=randomBytes(32).toString('base64url'), created=Date.now(), expires=new Date(created+tokenTtlMinutes*60_000).toISOString().replace(/\.\d{3}Z$/,'Z');
   const stamp=now();
   db.prepare('DELETE FROM auth_sessions WHERE expires_at<=? OR (revoked_at IS NOT NULL AND revoked_at<=?)').run(stamp,new Date(Date.now()-30*86400_000).toISOString().replace(/\.\d{3}Z$/,'Z'));
-  db.prepare('INSERT INTO auth_sessions(user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?)').run(userId,tokenHash(token),expires,stamp);
+  db.prepare('INSERT INTO auth_sessions(user_id,token_hash,expires_at,created_at,client_only) VALUES(?,?,?,?,?)').run(userId,tokenHash(token),expires,stamp,clientOnly ? 1 : 0);
   return {token,expiresAt:expires};
 }
 function setAdminCookie(res, token) {
@@ -65,10 +71,10 @@ function readToken(req, allowAdminCookie=false) {
   const cookie=allowAdminCookie ? (req.headers.cookie??'').match(/(?:^|;\s*)admin_session=([A-Za-z0-9_-]{43})(?:;|$)/)?.[1] : null;
   const token=bearer || cookie;
   if(!token)throw new HttpError(401,'Требуется действующий bearer-токен.');
-  const user=db.prepare(`SELECT u.id,u.person_id,u.is_active FROM auth_sessions s JOIN users u ON u.id=s.user_id
+  const user=db.prepare(`SELECT u.id,u.person_id,u.is_active,s.client_only FROM auth_sessions s JOIN users u ON u.id=s.user_id
     WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?`).get(tokenHash(token),now());
   if(!user||!user.is_active)throw new HttpError(401,'Токен недействителен или срок его действия истёк.');
-  return {...user,roles:db.prepare('SELECT role FROM user_roles WHERE user_id=?').all(user.id).map(x=>x.role)};
+  return {...user,roles:user.client_only ? ['client'] : db.prepare('SELECT role FROM user_roles WHERE user_id=?').all(user.id).map(x=>x.role)};
 }
 const MAX_BODY_BYTES = 1_000_000;
 function bodyOf(req) {
@@ -168,8 +174,41 @@ function saveBooking(user, masterId, startsAt, rows, note, existingId=null, hold
   if(holdToken)holds.delete(holdToken);
   return bookingDetail(existingId,clientPersonId);
 }
-async function route(req,res){const url=new URL(req.url,'http://localhost'),path=url.pathname,method=req.method;const numericSegment=path.match(/\/(\d+)(?:\/|$)/);if(numericSegment&&!int(Number(numericSegment[1])))throw new HttpError(400,'Некорректный идентификатор ресурса.');let user=null; if(path!='/api/health'&&path!='/api/auth/register'&&path!='/api/auth/login'&&path!='/api/services'&&path!='/api/masters'&&!path.startsWith('/api/masters/')&&!path.startsWith('/api/availability'))user=readToken(req); const admin=()=>requireRole(user,'admin','Этот раздел только для администраторов'); if(path.startsWith('/api/admin/'))admin(); const b=['POST','PUT','PATCH'].includes(method)?await bodyOf(req):{};
+async function route(req,res){const url=new URL(req.url,'http://localhost'),path=url.pathname,method=req.method;const numericSegment=path.match(/\/(\d+)(?:\/|$)/);if(numericSegment&&!int(Number(numericSegment[1])))throw new HttpError(400,'Некорректный идентификатор ресурса.');let user=null; if(path!='/api/health'&&path!='/api/auth/register'&&path!='/api/auth/login'&&path!='/api/auth/yandex'&&path!='/api/auth/recovery-info'&&path!='/api/services'&&path!='/api/masters'&&!path.startsWith('/api/masters/')&&!path.startsWith('/api/availability'))user=readToken(req); const admin=()=>requireRole(user,'admin','Этот раздел только для администраторов'); if(path.startsWith('/api/admin/'))admin(); const b=['POST','PUT','PATCH'].includes(method)?await bodyOf(req):{};
  if(method==='GET'&&path==='/api/health')return json(res,200,{ok:true});
+ if(method==='POST'&&path==='/api/auth/yandex'){
+  limitRequests(req,'yandex',10,15*60_000);
+  const profile=await getVerifiedYandexProfile(req);
+  requireValue(typeof profile.email==='string'&&profile.email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email.trim())&&shortText(profile.name,100)&&shortText(profile.id,200),'Некорректные данные внешнего профиля.');
+  const email=profile.email.trim().toLowerCase(), stamp=now();
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    let account=db.prepare('SELECT * FROM users WHERE email=? COLLATE NOCASE').get(email);
+    const linked=db.prepare('SELECT id FROM users WHERE provider=? AND provider_id=?').get('yandex',profile.id);
+    if(linked && (!account || linked.id!==account.id)) throw new HttpError(409,'Внешний аккаунт уже привязан к другой учётной записи.');
+    if(account){
+      if(!account.is_active) throw new HttpError(403,'Аккаунт недоступен.');
+      if(account.provider && (account.provider!=='yandex'||account.provider_id!==profile.id)) throw new HttpError(409,'К этому аккаунту уже привязан другой внешний профиль.');
+      db.prepare('UPDATE users SET provider=?,provider_id=?,updated_at=? WHERE id=?').run('yandex',profile.id,stamp,account.id);
+    } else {
+      const person=db.prepare('INSERT INTO people(first_name,last_name,created_at,updated_at) VALUES(?,?,?,?)').run(profile.name.trim(),'',stamp,stamp);
+      const uid=Number(db.prepare('INSERT INTO users(person_id,email,password_hash,provider,provider_id,created_at,updated_at) VALUES(?,?,NULL,?,?,?,?)').run(Number(person.lastInsertRowid),email,'yandex',profile.id,stamp,stamp).lastInsertRowid);
+      db.prepare("INSERT INTO user_roles(user_id,role) VALUES(?,'client')").run(uid);
+      account=db.prepare('SELECT * FROM users WHERE id=?').get(uid);
+    }
+    const person=db.prepare('SELECT first_name,last_name FROM people WHERE id=?').get(account.person_id);
+    const session=issueToken(account.id,true);
+    db.exec('COMMIT');
+    setAdminCookie(res,'');
+    return json(res,200,{...session,user:{id:account.id,email:account.email,firstName:person.first_name,lastName:person.last_name,roles:['client']}});
+  } catch(e) { db.exec('ROLLBACK'); throw e; }
+ }
+ if(method==='POST'&&path==='/api/auth/recovery-info'){
+  limitRequests(req,'recovery',5,15*60_000);
+  requireValue(typeof b.email==='string'&&b.email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email.trim()),'Укажите корректный e-mail.');
+  const account=db.prepare('SELECT password_hash,provider FROM users WHERE email=? COLLATE NOCASE').get(b.email.trim());
+  return json(res,200,{message:account && !account.password_hash && account.provider==='yandex' ? 'Вход в этот аккаунт выполняется через Яндекс.' : 'Восстановление пароля пока недоступно. Обратитесь в салон, чтобы восстановить доступ.'});
+ }
  if(method==='POST'&&path==='/api/auth/register'){
   setAdminCookie(res,'');
   limitRequests(req,'register',5,60*60_000);

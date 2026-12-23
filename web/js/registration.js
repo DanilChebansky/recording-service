@@ -1,8 +1,9 @@
 import { clearBearerToken, register, setBearerToken } from './api.js';
-import { bindPasswordToggles, bookingReturnLinks, clearFieldErrors, setBusy, setFieldError, showApiError } from './auth-common.js';
+import { bindPasswordToggles, bindYandexLogin, bookingReturnLinks, clearFieldErrors, setBusy, setFieldError, showApiError } from './auth-common.js';
 
 const form = document.querySelector('#registration-form');
 const returnToBooking = bookingReturnLinks();
+bindYandexLogin(returnToBooking);
 const fields = {
   firstName: document.querySelector('#firstName'),
   lastName: document.querySelector('#lastName'),

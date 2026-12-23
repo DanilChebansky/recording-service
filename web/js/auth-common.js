@@ -1,3 +1,5 @@
+import { clearBearerToken, loginYandex, setBearerToken } from './api.js';
+
 export function bindPasswordToggles() {
   document.querySelectorAll('[data-toggle-password]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -62,3 +64,22 @@ export function bookingReturnLinks() {
   return true;
 }
 
+
+export function bindYandexLogin(returnToBooking) {
+  const button = document.querySelector('#yandex-login');
+  const status = document.querySelector('#form-status');
+  button.addEventListener('click', async () => {
+    status.hidden = true;
+    setBusy(button, true, 'Войти через Яндекс');
+    try {
+      const result = await loginYandex();
+      clearBearerToken();
+      setBearerToken(result.token);
+      window.location.assign(returnToBooking ? 'booking-review.html' : 'client-account.html');
+    } catch (error) {
+      status.textContent = error.message || 'Не удалось войти. Попробуйте ещё раз.';
+      status.hidden = false;
+      setBusy(button, false, 'Войти через Яндекс');
+    }
+  });
+}

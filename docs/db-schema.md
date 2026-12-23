@@ -61,7 +61,9 @@
 | `id` | INTEGER | да | PK | Идентификатор аккаунта |
 | `person_id` | INTEGER | да | UNIQUE, FK → `people.id` | Владелец аккаунта |
 | `email` | TEXT | да | UNIQUE, нормализовать регистр | Логин и адрес восстановления |
-| `password_hash` | TEXT | да |  | Только стойкий хеш пароля |
+| `password_hash` | TEXT | нет |  | Стойкий хеш пароля; NULL для аккаунта без пароля |
+| `provider` | TEXT | нет | Вместе с `provider_id` заполнены или пусты | Внешний провайдер, например `yandex` |
+| `provider_id` | TEXT | нет | Пара (`provider`, `provider_id`) уникальна | Стабильный идентификатор внешнего профиля |
 | `is_active` | INTEGER | да | CHECK (`0`, `1`), DEFAULT `1` | Запрет входа без потери истории |
 | `created_at` | TEXT | да | ISO UTC | Создание аккаунта |
 | `updated_at` | TEXT | да | ISO UTC | Последнее изменение |
@@ -86,6 +88,7 @@
 | `id` | INTEGER | да | PK | Идентификатор сессии |
 | `user_id` | INTEGER | да | FK → `users.id` | Владелец сессии |
 | `token_hash` | TEXT | да | UNIQUE | Хеш случайного bearer-токена |
+| `client_only` | INTEGER | да | CHECK (`0`, `1`), DEFAULT `0` | Сессия ограничена ролью клиента при значении `1` |
 | `expires_at` | TEXT | да | ISO UTC | Истечение сессии |
 | `revoked_at` | TEXT | нет | ISO UTC | Отзыв при выходе |
 | `created_at` | TEXT | да | ISO UTC | Создание сессии |
