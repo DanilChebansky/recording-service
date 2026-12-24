@@ -24,5 +24,10 @@
       <div id="catalog" data-kind="masters"><button type="button" id="add-item">Добавить</button><p id="catalog-message" role="status"></p><div id="catalog-list"></div><dialog id="editor"><form id="editor-form"><h2 id="editor-title"></h2><div id="editor-fields"></div><p id="editor-error" class="status" role="alert"></p><div class="catalog-actions"><button type="button" id="editor-cancel">Отмена</button><button type="submit">Сохранить</button></div></form></dialog></div>
     </section>
   </main>
+  <dialog id="master-disabled-dialog" class="notice-dialog" aria-labelledby="master-disabled-title" aria-describedby="master-disabled-message">
+    <h2 id="master-disabled-title">Мастер отключён</h2>
+    <p id="master-disabled-message"></p>
+    <div class="catalog-actions"><button type="button" id="master-disabled-ok" class="notice-dialog-ok" autofocus>Ок</button></div>
+  </dialog>
 </body>
 </html>

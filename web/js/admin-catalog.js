@@ -8,10 +8,11 @@ const dialog = document.querySelector('#editor');
 const form = document.querySelector('#editor-form');
 const fields = document.querySelector('#editor-fields');
 const error = document.querySelector('#editor-error');
-const disabledDialog = document.querySelector('#service-disabled-dialog');
+const disabledPrefix = kind === 'services' ? 'service' : 'master';
+const disabledDialog = document.querySelector(`#${disabledPrefix}-disabled-dialog`);
 if (disabledDialog) {
   disabledDialog.addEventListener('cancel', (event) => event.preventDefault());
-  document.querySelector('#service-disabled-ok').addEventListener('click', () => disabledDialog.close());
+  document.querySelector(`#${disabledPrefix}-disabled-ok`).addEventListener('click', () => disabledDialog.close());
 }
 let services = [], masters = [], current = null;
 
@@ -72,9 +73,9 @@ async function remove(item) {
   if (!window.confirm('Удалить выбранную строку?')) return;
   try {
     const result = await (kind === 'services' ? deleteAdminService(item.id) : deleteAdminMaster(item.id));
-    if (kind === 'services' && result.deleted === false && disabledDialog) {
+    if (result.deleted === false && disabledDialog) {
       message.textContent = '';
-      document.querySelector('#service-disabled-message').textContent = result.message;
+      document.querySelector(`#${disabledPrefix}-disabled-message`).textContent = result.message;
       disabledDialog.showModal();
     } else {
       message.textContent = result.message;
