@@ -75,7 +75,9 @@ export function bindYandexLogin(returnToBooking) {
       const result = await loginYandex();
       clearBearerToken();
       setBearerToken(result.token);
-      window.location.assign(returnToBooking ? 'booking-review.html' : 'client-account.html');
+      if (result.user?.roles?.includes('admin')) window.location.assign('/admin');
+      else if (result.user?.roles?.includes('client')) window.location.assign(returnToBooking ? 'booking-review.html' : 'client-account.html');
+      else throw new Error('Для этой учётной записи нет доступного раздела.');
     } catch (error) {
       status.textContent = error.message || 'Не удалось войти. Попробуйте ещё раз.';
       status.hidden = false;

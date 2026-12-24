@@ -197,10 +197,10 @@ async function route(req,res){const url=new URL(req.url,'http://localhost'),path
       account=db.prepare('SELECT * FROM users WHERE id=?').get(uid);
     }
     const person=db.prepare('SELECT first_name,last_name FROM people WHERE id=?').get(account.person_id);
-    const session=issueToken(account.id,true);
+    const roles=db.prepare('SELECT role FROM user_roles WHERE user_id=?').all(account.id).map(x=>x.role),session=issueToken(account.id);
     db.exec('COMMIT');
-    setAdminCookie(res,'');
-    return json(res,200,{...session,user:{id:account.id,email:account.email,firstName:person.first_name,lastName:person.last_name,roles:['client']}});
+    setAdminCookie(res,session.token);
+    return json(res,200,{...session,user:{id:account.id,email:account.email,firstName:person.first_name,lastName:person.last_name,roles}});
   } catch(e) { db.exec('ROLLBACK'); throw e; }
  }
  if(method==='POST'&&path==='/api/auth/recovery-info'){

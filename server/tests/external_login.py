@@ -31,6 +31,7 @@ with tempfile.TemporaryDirectory() as temp:
     db.execute("INSERT INTO people VALUES(1,'Existing','User',NULL,'2025','2025')")
     db.execute("INSERT INTO users VALUES(1,1,'admin@example.test','old-hash',1,'2025','2025')")
     db.execute("INSERT INTO user_roles VALUES(1,'admin')")
+    db.execute("INSERT INTO user_roles VALUES(1,'client')")
     db.execute("INSERT INTO auth_sessions(user_id,token_hash,expires_at,created_at) VALUES(1,'existing','2099','2025')")
     db.commit(); db.close()
     env = dict(os.environ, DATABASE_PATH=str(dbpath), NODE_ENV='test', YANDEX_AUTH_STUB='true', YANDEX_STUB_EMAIL='admin@example.test', YANDEX_STUB_NAME='Test', YANDEX_STUB_ID='stub-1')
@@ -43,10 +44,21 @@ with tempfile.TemporaryDirectory() as temp:
     p,port=start(env)
     try:
         status, result=req(port,'POST','/api/auth/yandex',{'email':'attacker@example.test','role':'admin'})
-        assert status==200 and result['user']['email']=='admin@example.test' and result['user']['roles']==['client'],result
+        assert status==200 and result['user']['email']=='admin@example.test' and set(result['user']['roles'])=={'admin','client'},result
         token=result['token']
-        assert req(port,'GET','/api/admin/bookings',token=token)[0]==403
-        assert req(port,'GET','/api/me',token=token)[1]['user']['roles']==['client']
+        assert req(port,'GET','/api/admin/bookings',token=token)[0]==200
+        assert set(req(port,'GET','/api/me',token=token)[1]['user']['roles'])=={'admin','client'}
+        c = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
+        c.request('POST', '/api/auth/yandex', '{}', {'Content-Type': 'application/json'})
+        response = c.getresponse()
+        cookie = response.getheader('Set-Cookie').split(';')[0]
+        assert response.status == 200 and cookie.startswith('admin_session=') and len(cookie) > len('admin_session=')
+        response.read(); c.close()
+        c = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
+        c.request('GET', '/admin', headers={'Cookie': cookie})
+        response = c.getresponse()
+        assert response.status == 200
+        response.read(); c.close()
         assert req(port,'POST','/api/auth/yandex',{})[1]['user']['id']==1
         db=sqlite3.connect(dbpath)
         assert db.execute('SELECT COUNT(*),max(password_hash),max(provider_id) FROM users').fetchone()==(1,'old-hash','stub-1')
@@ -57,6 +69,12 @@ with tempfile.TemporaryDirectory() as temp:
     try:
         status,result=req(port,'POST','/api/auth/yandex',{})
         assert status==200 and result['user']['roles']==['client']
+        assert req(port,'GET','/api/admin/bookings',token=result['token'])[0]==403
+        c = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
+        c.request('GET', '/admin', headers={'Cookie': 'admin_session=' + result['token']})
+        response = c.getresponse()
+        assert response.status == 403
+        response.read(); c.close()
         assert 'Яндекс' in req(port,'POST','/api/auth/recovery-info',{'email':'new@example.test'})[1]['message']
         assert req(port,'POST','/api/auth/login',{'email':'new@example.test','password':'long-password-123'})[0]==401
         db=sqlite3.connect(dbpath)
