@@ -134,6 +134,17 @@ def main():
             db.close()
             client_bookings=json.loads(request(port,'GET','/api/bookings',headers={'Authorization':'Bearer '+client})[2])['bookings']
             assert any(x['id']==second and x['status']=='cancelled' and x['cancelledByRole']=='admin' for x in client_bookings)
+            current_time = datetime.now(timezone.utc)
+            for begin, end in [
+                (current_time - timedelta(days=2), current_time - timedelta(days=2, hours=-1)),
+                (current_time - timedelta(minutes=5), current_time + timedelta(minutes=5)),
+            ]:
+                invalid_block = {'masterId':mid,'startsAt':iso(begin),'endsAt':iso(end),'kind':'break'}
+                status, _, body = request(port,'POST','/api/admin/schedule/blocks',invalid_block,auth)
+                assert status == 400 and 'Начало блокировки должно быть в будущем' in json.loads(body)['error'], body
+            db = sqlite3.connect(db_path)
+            assert db.execute('SELECT count(*) FROM schedule_blocks').fetchone()[0] == 0
+            db.close()
             block={'masterId':mid,'startsAt':'2030-01-01T14:00:00Z','endsAt':'2030-01-01T15:00:00Z','kind':'break'}
             assert request(port,'POST','/api/admin/schedule/blocks',block,auth)[0]==201
             available=json.loads(request(port,'GET',f'/api/availability?masterId={mid}&date=2030-01-01&serviceId={sid}')[2])['available']

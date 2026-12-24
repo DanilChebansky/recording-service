@@ -95,6 +95,7 @@ form.addEventListener('submit', async event => {
       adminLocalTime(data.get('endDate'), data.get('endTime')),
     ]);
     if (Date.parse(end.utc) <= Date.parse(start.utc)) throw new Error('Время окончания должно быть позже начала.');
+    if (Date.parse(start.utc) <= Date.now()) throw new Error('Начало блокировки должно быть в будущем.');
     await adminBlockTime({masterId: Number(data.get('masterId')), startsAt: start.utc, endsAt: end.utc, kind: data.get('kind'), note: data.get('note').trim() || null});
     editor.close(); if (await load()) message.textContent = 'Блокировка создана.';
   } catch (e) { error.textContent = e.message; }
